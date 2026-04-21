@@ -16,25 +16,63 @@ interface EventModalProps {
 
 export function EventModal({ event, onClose, triggerRef }: EventModalProps) {
   const closeRef      = useRef<HTMLButtonElement>(null)
+  const dialogRef     = useRef<HTMLDivElement>(null)
+  const onCloseRef    = useRef(onClose)
+  const triggerRefCb  = useRef(triggerRef)
   const [historyOpen, setHistoryOpen] = useState(false)
 
   const catCfg = CATEGORY_CONFIG[event.category]
   const stCfg  = STATUS_COLOR[event.status]
 
+  // Keep refs current
+  useEffect(() => { onCloseRef.current = onClose }, [onClose])
+  useEffect(() => { triggerRefCb.current = triggerRef }, [triggerRef])
+
+  function close() {
+    onCloseRef.current()
+    setTimeout(() => triggerRefCb.current?.current?.focus(), 0)
+  }
+
   useEffect(() => {
     closeRef.current?.focus()
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') close()
+
+    function getFocusable(): HTMLElement[] {
+      if (!dialogRef.current) return []
+      return Array.from(
+        dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      )
     }
+
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        close()
+        return
+      }
+      if (e.key === 'Tab') {
+        const focusable = getFocusable()
+        if (focusable.length === 0) return
+        const first = focusable[0]
+        const last  = focusable[focusable.length - 1]
+        if (e.shiftKey) {
+          if (document.activeElement === first) {
+            e.preventDefault()
+            last.focus()
+          }
+        } else {
+          if (document.activeElement === last) {
+            e.preventDefault()
+            first.focus()
+          }
+        }
+      }
+    }
+
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-
-  function close() {
-    onClose()
-    setTimeout(() => triggerRef?.current?.focus(), 0)
-  }
 
   const fmtDate = (iso: string) =>
     new Date(iso).toLocaleDateString('en-US', {
@@ -57,6 +95,7 @@ export function EventModal({ event, onClose, triggerRef }: EventModalProps) {
 
       {/* Modal — centered on desktop, bottom sheet on mobile */}
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="event-modal-title"
