@@ -1,5 +1,12 @@
 // src/components/schedule/scheduleData.ts
 
+// Fix 1: imports moved to top (before all export type/interface statements)
+import React from 'react'
+import {
+  RiFlashlightLine, RiReceiptLine, RiAlarmLine, RiCheckboxCircleLine,
+  RiFileList3Line, RiAlertLine, RiFolderLine, RiMailSendLine,
+} from '@remixicon/react'
+
 export type EventCategory =
   | 'automation' | 'invoice' | 'reminder' | 'task'
   | 'review' | 'alert' | 'collection' | 'followup'
@@ -21,7 +28,7 @@ export interface ScheduleEvent {
   eventType:     string         // e.g. 'invoice_due' | 'workflow_failed'
   status:        EventStatus
   severity?:     EventSeverity
-  urgent:        boolean        // derived: severity === 'high' || 'critical'
+  // Fix 5: removed `urgent` field — use isEventUrgent(ev) helper instead
   datetimeStart: string         // ISO 8601 — source of truth
   datetimeEnd?:  string
   date?:         string         // YYYY-MM-DD display helper
@@ -36,6 +43,11 @@ export interface ScheduleEvent {
   }
   action?: { label: string; href: string }
   href?:   string
+}
+
+// Fix 5: convenience export so callers can compute urgency without storing it
+export function isEventUrgent(ev: ScheduleEvent): boolean {
+  return ev.severity === 'high' || ev.severity === 'critical'
 }
 
 export interface FilterState {
@@ -58,12 +70,6 @@ export interface AgendaGroup {
   label:  string
   events: ScheduleEvent[]
 }
-
-import React from 'react'
-import {
-  RiFlashlightLine, RiReceiptLine, RiAlarmLine, RiCheckboxCircleLine,
-  RiFileList3Line, RiAlertLine, RiFolderLine, RiMailSendLine,
-} from '@remixicon/react'
 
 export interface CategoryConfig {
   label:  string
@@ -143,16 +149,18 @@ export function deriveSelectedRange(
   return { start, end }
 }
 
-const SEVERITY_RANK: Record<string, number> = {
+// Fix 4: narrowed from Record<string, number> to Partial<Record<EventSeverity, number>>
+const SEVERITY_RANK: Partial<Record<EventSeverity, number>> = {
   critical: 4, high: 3, medium: 2, low: 1,
 }
 
-function sortBySeverityThenTime(arr: ScheduleEvent[]) {
-  return arr.sort((a, b) => {
+// Fix 3: non-mutating sort — returns a new array
+function sortBySeverityThenTime(arr: ScheduleEvent[]): ScheduleEvent[] {
+  return [...arr].sort((a, b) => {
     const ta = new Date(a.datetimeStart).getTime()
     const tb = new Date(b.datetimeStart).getTime()
     if (ta !== tb) return ta - tb
-    return (SEVERITY_RANK[b.severity ?? ''] ?? 0) - (SEVERITY_RANK[a.severity ?? ''] ?? 0)
+    return (SEVERITY_RANK[b.severity ?? 'low'] ?? 0) - (SEVERITY_RANK[a.severity ?? 'low'] ?? 0)
   })
 }
 
@@ -174,7 +182,9 @@ export function groupAgendaEvents(events: ScheduleEvent[], now: Date): AgendaGro
     const isResolved = ev.status === 'completed' || ev.status === 'resolved'
 
     if (isResolved && start >= ago48h)           { buckets.completed_recently.push(ev); continue }
-    if (ev.urgent || ev.status === 'overdue' || ev.status === 'failed')
+    // Fix 5: derive urgency inline instead of reading removed ev.urgent field
+    const isUrgent = ev.severity === 'high' || ev.severity === 'critical'
+    if (isUrgent || ev.status === 'overdue' || ev.status === 'failed')
                                                   { buckets.needs_attention.push(ev);   continue }
     if (ev.status === 'in_progress' || (start >= now && start <= nowWindowEnd))
                                                   { buckets.now.push(ev);               continue }
@@ -182,17 +192,20 @@ export function groupAgendaEvents(events: ScheduleEvent[], now: Date): AgendaGro
     if (start >= tomorrow && start < dayAfterTomorrow) { buckets.tomorrow.push(ev);    continue }
     if (start >= dayAfterTomorrow && start < nextWeek) { buckets.this_week.push(ev);   continue }
     if (start >= nextWeek)                        { buckets.upcoming.push(ev);          continue }
+    // Fix 2: catch resolved events older than 48h — they would otherwise be silently dropped
+    if (isResolved) { buckets.completed_recently.push(ev); continue }
   }
 
   // Needs attention: severity desc, then time asc
   buckets.needs_attention.sort((a, b) => {
-    const sa = SEVERITY_RANK[a.severity ?? ''] ?? 0
-    const sb = SEVERITY_RANK[b.severity ?? ''] ?? 0
+    const sa = SEVERITY_RANK[a.severity ?? 'low'] ?? 0
+    const sb = SEVERITY_RANK[b.severity ?? 'low'] ?? 0
     if (sb !== sa) return sb - sa
     return new Date(a.datetimeStart).getTime() - new Date(b.datetimeStart).getTime()
   })
+  // Fix 3: capture return value from non-mutating sort
   ;(['now','later_today','tomorrow','this_week','upcoming','completed_recently'] as AgendaGroupKey[])
-    .forEach(k => sortBySeverityThenTime(buckets[k]))
+    .forEach(k => { buckets[k] = sortBySeverityThenTime(buckets[k]) })
 
   const LABELS: Record<AgendaGroupKey, string> = {
     needs_attention:   'Needs Attention',
@@ -230,10 +243,11 @@ const mins  = (n: number) => n  * 60 * 1000
 const hours = (n: number) => n  * 60 * mins(1)
 const days  = (n: number) => n  * 24 * hours(1)
 
+// Fix 5: removed urgent: true/false from all demo events
 export const DEMO_EVENTS: ScheduleEvent[] = [
   {
     id: 'se1', title: 'Invoice Approval failed', category: 'automation', eventType: 'workflow_failed',
-    status: 'failed', severity: 'high', urgent: true,
+    status: 'failed', severity: 'high',
     datetimeStart: iso(-hours(2)),
     summary: 'The Invoice Approval workflow failed before sending to QuickBooks.',
     source: 'Invoice Approval flow', actor: 'System',
@@ -243,7 +257,7 @@ export const DEMO_EVENTS: ScheduleEvent[] = [
   },
   {
     id: 'se2', title: 'Bright Realty LLC — $6,750 overdue', category: 'invoice', eventType: 'invoice_overdue',
-    status: 'overdue', severity: 'high', urgent: true,
+    status: 'overdue', severity: 'high',
     datetimeStart: iso(-days(22)),
     summary: 'This invoice is 22 days past its due date with no payment received.',
     source: 'Stripe', why: 'Payment expected by Mar 30.',
@@ -252,7 +266,7 @@ export const DEMO_EVENTS: ScheduleEvent[] = [
   },
   {
     id: 'se3', title: 'Permit Filing — Highway 12', category: 'automation', eventType: 'workflow_in_progress',
-    status: 'in_progress', severity: 'medium', urgent: false,
+    status: 'in_progress', severity: 'medium',
     datetimeStart: iso(-mins(20)),
     summary: 'Building permit submission is running now via the City of Austin portal.',
     source: 'Permit Filing flow', actor: 'System',
@@ -260,7 +274,7 @@ export const DEMO_EVENTS: ScheduleEvent[] = [
   },
   {
     id: 'se4', title: 'Timesheet approval due', category: 'task', eventType: 'task_due',
-    status: 'due_soon', severity: 'medium', urgent: false,
+    status: 'due_soon', severity: 'medium',
     datetimeStart: iso(hours(2)), time: new Date(now.getTime() + hours(2)).toTimeString().slice(0,5),
     summary: "Dave Wilson's weekly timesheet needs your sign-off before payroll runs.",
     source: 'Timesheet Approval flow',
@@ -268,14 +282,14 @@ export const DEMO_EVENTS: ScheduleEvent[] = [
   },
   {
     id: 'se5', title: 'Summit Legal Group — $12,500 due', category: 'invoice', eventType: 'invoice_due',
-    status: 'due_soon', severity: 'low', urgent: false,
+    status: 'due_soon', severity: 'low',
     datetimeStart: iso(days(3)),
     source: 'Stripe', relatedEntity: { type: 'invoice', id: 'd3' },
     action: { label: 'View invoice', href: '/invoices/d3' },
   },
   {
     id: 'se6', title: 'Vendor W-9 Forms deadline', category: 'collection', eventType: 'collection_deadline',
-    status: 'scheduled', severity: 'medium', urgent: false,
+    status: 'scheduled', severity: 'medium',
     datetimeStart: iso(days(9)),
     summary: '3 of 6 vendors have not yet submitted their W-9 forms.',
     source: 'W-9 Collection flow',
@@ -283,14 +297,14 @@ export const DEMO_EVENTS: ScheduleEvent[] = [
   },
   {
     id: 'se7', title: 'COI Renewal Check', category: 'automation', eventType: 'workflow_scheduled',
-    status: 'scheduled', severity: 'low', urgent: false,
+    status: 'scheduled', severity: 'low',
     datetimeStart: iso(days(1)), time: '09:00',
     source: 'COI Renewal flow',
     relatedEntity: { type: 'workflow', id: 'df-5' },
   },
   {
     id: 'se8', title: 'Invoice #1042 approved', category: 'invoice', eventType: 'invoice_completed',
-    status: 'completed', severity: 'low', urgent: false,
+    status: 'completed', severity: 'low',
     datetimeStart: iso(-hours(4)),
     summary: 'Miller & Sons Plumbing — $4,250 posted to QuickBooks.',
     source: 'Invoice Approval flow',
@@ -298,7 +312,7 @@ export const DEMO_EVENTS: ScheduleEvent[] = [
   },
   {
     id: 'se9', title: 'High error rate on Document Review', category: 'alert', eventType: 'health_alert',
-    status: 'needs_review', severity: 'critical', urgent: true,
+    status: 'needs_review', severity: 'critical',
     datetimeStart: iso(-hours(6)),
     summary: '23% of Document Review runs have failed in the last 24 hours.',
     source: 'Document Review flow', why: 'Likely a portal credential issue.',
@@ -307,7 +321,7 @@ export const DEMO_EVENTS: ScheduleEvent[] = [
   },
   {
     id: 'se10', title: 'W-9 received — Greenfield Dental', category: 'collection', eventType: 'collection_received',
-    status: 'received', severity: 'low', urgent: false,
+    status: 'received', severity: 'low',
     datetimeStart: iso(-hours(3)),
     summary: 'W-9 form filed and stored in your document library.',
     relatedEntity: { type: 'document', id: 'dc-1' },
