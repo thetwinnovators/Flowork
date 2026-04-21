@@ -16,6 +16,7 @@ import { FilterBar } from '@/components/schedule/FilterBar'
 import { EventModal } from '@/components/schedule/EventModal'
 import { AgendaView } from '@/components/schedule/AgendaView'
 import { WeekView } from '@/components/schedule/WeekView'
+import { RightRail } from '@/components/schedule/RightRail'
 
 type ActiveView = 'agenda' | 'week' | 'month'
 
@@ -276,7 +277,10 @@ export default function CalendarPage() {
               onToday={goToToday}
               compact
             />
-            <div className="text-[11px] text-text-tertiary">RightRail panels — Task 9</div>
+            <RightRail
+              events={visibleEvents}
+              onOpenEvent={setOpenEventId}
+            />
           </div>
 
         </div>
