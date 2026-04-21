@@ -11,6 +11,8 @@ import {
   type FilterState, type ScheduleEvent,
 } from '@/components/schedule/scheduleData'
 import { MonthView } from '@/components/schedule/MonthView'
+import { SummaryStrip } from '@/components/schedule/SummaryStrip'
+import { FilterBar } from '@/components/schedule/FilterBar'
 
 type ActiveView = 'agenda' | 'week' | 'month'
 
@@ -198,13 +200,17 @@ export default function CalendarPage() {
 
           {/* Left: SummaryStrip + FilterBar + active view */}
           <div className="space-y-4">
-            {/* SummaryStrip placeholder */}
-            <div className="bg-surface-sunken rounded-lg px-4 py-2 text-[11px] text-text-tertiary border border-border-subtle">
-              SummaryStrip — Task 4
-            </div>
+            {/* SummaryStrip */}
+            <SummaryStrip
+              events={visibleEvents}
+              onChipClick={(partial) => setActiveFilters(prev => ({ ...prev, ...partial }))}
+            />
 
-            {/* FilterBar placeholder */}
-            <div className="text-[11px] text-text-tertiary">FilterBar — Task 5</div>
+            {/* FilterBar */}
+            <FilterBar
+              filters={activeFilters}
+              onChange={setActiveFilters}
+            />
 
             {/* Active view */}
             {activeView === 'agenda' && (
