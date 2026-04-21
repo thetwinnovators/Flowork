@@ -135,14 +135,16 @@ export function AgendaView({ events, selectedDate: _selectedDate, onOpenEvent, o
             </p>
           </>
         )}
-        <div className="flex items-center gap-4">
-          <Link href="/flows/new" className="text-[12px] font-semibold text-[var(--accent)] hover:underline">
-            Create automation →
-          </Link>
-          <Link href="/integrations" className="text-[12px] text-text-secondary hover:text-text-primary transition-colors">
-            Connect an app →
-          </Link>
-        </div>
+        {filtersActive && (
+          <div className="flex items-center gap-4">
+            <Link href="/flows/new" className="text-[12px] font-semibold text-[var(--accent)] hover:underline">
+              Create automation →
+            </Link>
+            <Link href="/integrations" className="text-[12px] text-text-secondary hover:text-text-primary transition-colors">
+              Connect an app →
+            </Link>
+          </div>
+        )}
       </div>
     )
   }
