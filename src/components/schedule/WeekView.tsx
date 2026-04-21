@@ -107,7 +107,7 @@ export function WeekView({ events, selectedDate, onOpenEvent, onDaySelect }: Wee
 
             const critCount = dayEvs.filter(e => e.severity === 'critical').length
             const highCount = dayEvs.filter(e => e.severity === 'high').length
-            const lowCount  = dayEvs.length - critCount - highCount
+            const lowCount  = dayEvs.filter(e => e.severity === 'low').length
 
             return (
               <div key={dateStr} className="flex flex-col min-h-[320px]">

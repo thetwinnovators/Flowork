@@ -113,7 +113,7 @@ export function AgendaView({ events, selectedDate: _selectedDate, onOpenEvent, o
   const mainGroups     = groups.filter(g => g.key !== 'completed_recently')
   const completedGroup = groups.find(g => g.key === 'completed_recently')
 
-  if (groups.length === 0) {
+  if (mainGroups.length === 0 && !completedGroup) {
     return (
       <div className="bg-surface rounded-xl border border-border-default flex flex-col items-center justify-center py-16 px-8 text-center">
         <RiFlashlightLine size={32} className="text-text-tertiary mb-3" />
@@ -129,7 +129,13 @@ export function AgendaView({ events, selectedDate: _selectedDate, onOpenEvent, o
   return (
     <div className="space-y-4">
       {mainGroups.map(group => (
-        <div key={group.key} className="bg-surface rounded-xl border border-border-default overflow-hidden">
+        <div
+          key={group.key}
+          className={[
+            'bg-surface rounded-xl border border-border-default overflow-hidden',
+            group.key === 'needs_attention' ? 'border-l-4 border-l-red-400' : '',
+          ].join(' ')}
+        >
           <GroupHeader group={group} offRange={offRange && group.key === 'needs_attention'} />
           <div className="divide-y divide-border-subtle">
             {(group.key === 'upcoming' ? group.events.slice(0, upcomingCount) : group.events).map(ev => (

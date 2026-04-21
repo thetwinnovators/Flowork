@@ -91,6 +91,19 @@ export default function CalendarPage() {
 
   // ── Range label ─────────────────────────────────────────────────────────────
 
+  const todayInSelectedWeek = useMemo(() => {
+    const t    = new Date()
+    const tDay = t.getDay()
+    const tDiff = tDay === 0 ? -6 : 1 - tDay
+    const weekStart = new Date(t)
+    weekStart.setDate(t.getDate() + tDiff)
+    weekStart.setHours(0, 0, 0, 0)
+    const weekEnd = new Date(weekStart)
+    weekEnd.setDate(weekStart.getDate() + 6)
+    weekEnd.setHours(23, 59, 59, 999)
+    return selectedDate >= weekStart && selectedDate <= weekEnd
+  }, [selectedDate])
+
   const rangeLabel = useMemo(() => {
     const fmt = (d: Date) =>
       d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
@@ -221,7 +234,7 @@ export default function CalendarPage() {
                 events={visibleEvents}
                 selectedDate={selectedDate}
                 onOpenEvent={setOpenEventId}
-                offRange={searchQuery !== ''}
+                offRange={!todayInSelectedWeek}
               />
             )}
             {activeView === 'week' && (
