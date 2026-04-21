@@ -14,6 +14,8 @@ import { MonthView } from '@/components/schedule/MonthView'
 import { SummaryStrip } from '@/components/schedule/SummaryStrip'
 import { FilterBar } from '@/components/schedule/FilterBar'
 import { EventModal } from '@/components/schedule/EventModal'
+import { AgendaView } from '@/components/schedule/AgendaView'
+import { WeekView } from '@/components/schedule/WeekView'
 
 type ActiveView = 'agenda' | 'week' | 'month'
 
@@ -215,14 +217,24 @@ export default function CalendarPage() {
 
             {/* Active view */}
             {activeView === 'agenda' && (
-              <div className="text-[13px] text-text-secondary p-4 bg-surface rounded-xl border border-border-default">
-                AgendaView — Task 7 · {visibleEvents.length} events visible
-              </div>
+              <AgendaView
+                events={visibleEvents}
+                selectedDate={selectedDate}
+                onOpenEvent={setOpenEventId}
+                offRange={searchQuery !== ''}
+              />
             )}
             {activeView === 'week' && (
-              <div className="text-[13px] text-text-secondary p-4 bg-surface rounded-xl border border-border-default">
-                WeekView — Task 8
-              </div>
+              <WeekView
+                events={visibleEvents}
+                selectedDate={selectedDate}
+                onOpenEvent={setOpenEventId}
+                onDaySelect={(date) => {
+                  setSelectedDate(date)
+                  setCalYear(date.getFullYear())
+                  setCalMonth(date.getMonth())
+                }}
+              />
             )}
             {activeView === 'month' && (
               <MonthView
