@@ -13,6 +13,7 @@ import {
 import { MonthView } from '@/components/schedule/MonthView'
 import { SummaryStrip } from '@/components/schedule/SummaryStrip'
 import { FilterBar } from '@/components/schedule/FilterBar'
+import { EventModal } from '@/components/schedule/EventModal'
 
 type ActiveView = 'agenda' | 'week' | 'month'
 
@@ -256,11 +257,12 @@ export default function CalendarPage() {
         </div>
 
         {/* EventModal — Task 6 */}
-        {openEventId && (
-          <div className="text-[11px] text-text-tertiary hidden">
-            EventModal placeholder for {openEventId} — Task 6
-          </div>
-        )}
+        {openEventId && (() => {
+          const ev = allEvents.find(e => e.id === openEventId)
+          return ev ? (
+            <EventModal event={ev} onClose={() => setOpenEventId(null)} />
+          ) : null
+        })()}
 
       </div>
     </div>
