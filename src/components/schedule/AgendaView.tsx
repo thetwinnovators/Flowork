@@ -114,14 +114,35 @@ export function AgendaView({ events, selectedDate: _selectedDate, onOpenEvent, o
   const completedGroup = groups.find(g => g.key === 'completed_recently')
 
   if (mainGroups.length === 0 && !completedGroup) {
+    // If events was non-empty but groups are empty, it means filters eliminated everything
+    const filtersActive = events.length === 0
+
     return (
       <div className="bg-surface rounded-xl border border-border-default flex flex-col items-center justify-center py-16 px-8 text-center">
         <RiFlashlightLine size={32} className="text-text-tertiary mb-3" />
-        <p className="text-[14px] font-semibold text-text-primary mb-1">Nothing scheduled for this period</p>
-        <p className="text-[12px] text-text-secondary mb-4">There are no automations, invoices, or reminders in this timeframe.</p>
-        <Link href="/flows/new" className="text-[12px] font-semibold text-[var(--accent)] hover:underline">
-          Create automation →
-        </Link>
+        {!filtersActive ? (
+          <>
+            <p className="text-[14px] font-semibold text-text-primary mb-1">No results for these filters</p>
+            <p className="text-[12px] text-text-secondary mb-4">
+              Try removing a filter or clearing them all to see more of your schedule.
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="text-[14px] font-semibold text-text-primary mb-1">Nothing scheduled for this period</p>
+            <p className="text-[12px] text-text-secondary mb-4">
+              There are no automations, invoices, or reminders in this timeframe.
+            </p>
+          </>
+        )}
+        <div className="flex items-center gap-4">
+          <Link href="/flows/new" className="text-[12px] font-semibold text-[var(--accent)] hover:underline">
+            Create automation →
+          </Link>
+          <Link href="/integrations" className="text-[12px] text-text-secondary hover:text-text-primary transition-colors">
+            Connect an app →
+          </Link>
+        </div>
       </div>
     )
   }
