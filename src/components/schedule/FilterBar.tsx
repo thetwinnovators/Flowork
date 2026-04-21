@@ -127,7 +127,7 @@ export function FilterBar({ filters, onChange }: FilterBarProps) {
                   <button
                     key={st}
                     onClick={() => toggleStatus(st)}
-                    className={`px-2.5 py-1 rounded-full border text-[11px] capitalize transition-colors ${
+                    className={`px-2.5 py-1 rounded-full border text-[11px] transition-colors ${
                       on
                         ? 'border-[var(--accent)] bg-[var(--accent-light)] text-[var(--accent)]'
                         : 'border-border-subtle text-text-secondary hover:border-border-default'

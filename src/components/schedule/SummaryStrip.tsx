@@ -32,7 +32,7 @@ export function SummaryStrip({ events, onChipClick }: SummaryStripProps) {
         id: 'attention', count: needsAttention,
         label: `${needsAttention} need${needsAttention === 1 ? 's' : ''} attention`,
         color: 'text-red-700', bg: 'bg-red-50 border-red-200',
-        filter: { statuses: ['overdue', 'failed'] },
+        filter: { statuses: ['overdue', 'failed', 'needs_review'] },
       },
       {
         id: 'failed', count: failed,
