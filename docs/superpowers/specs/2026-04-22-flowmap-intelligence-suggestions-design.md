@@ -278,37 +278,109 @@ All three routes:
 
 ---
 
-## UI: Dashboard Nudge Card
+## UI: Intelligence Chat Widget (global, floating)
 
-**File:** `src/components/intelligence/SuggestionNudge.tsx` (`'use client'`)
+**File:** `src/components/intelligence/IntelligenceChatWidget.tsx` (`'use client'`)
 
-**Placement:** Inserted in the Dashboard page above the existing health/metrics grid.
+**Placement:** Added once in `src/app/(app)/layout.tsx`, directly before `</TourProvider>`. Renders on every authenticated page. Uses `position: fixed` — never affects page layout.
 
-**Behaviour:**
-- Fetches from `GET /api/intelligence/suggestions?limit=5` on mount
-- Renders nothing if `pendingCount === 0`
-- Shows the highest-confidence suggestion (index 0)
-- "1 of N" indicator with left/right arrows to step through up to 5 suggestions client-side
-- Optimistic UI: on approve or dismiss, removes the card from local state immediately; re-fetches in background
-
-**Visual spec:**
-```
-┌─ bg-surface, border border-border-default, rounded-2xl ──────────────┐
-│  [🤖 icon]  Flowerk noticed something           ← 1 of 3 →          │
-│                                                                       │
-│  {title}                                 Confidence ████████░░ 82%   │
-│  {description}                                           Risk: Low   │
-│                                                                       │
-│  {explanation}                                                        │
-│                                                                       │
-│  [Allow this →]  [Not now]              See all requests →           │
-└───────────────────────────────────────────────────────────────────────┘
+```tsx
+// In src/app/(app)/layout.tsx
+<TourGuide />
+<IntelligenceChatWidget />   {/* ← added here */}
+</TourProvider>
 ```
 
-- "Allow this →" → `POST .../approve`, then removes card, shows a brief ✓ toast
-- "Not now" → `POST .../dismiss` (permanent: false), removes card from cycle
-- "See all requests →" → `router.push('/flows#system-requests')`
-- Confidence bar: filled segment uses `bg-accent`, unfilled uses `bg-border-default`
+### Collapsed state (default)
+
+A small pill anchored to `fixed bottom-6 right-6 z-50`. Renders nothing when `pendingCount === 0`.
+
+```
+╭───────────────────────────╮
+│  🤖  Flowerk  ●3          │   ← pill, bg-[#0D1112], text-white
+╰───────────────────────────╯
+```
+
+- `●3` is the pending count badge (accent color)
+- Click anywhere on the pill → expands the chat window
+- Pill uses a subtle `shadow-lg` and `hover:brightness-110` transition
+
+### Expanded state
+
+Chat window slides up from the pill using a CSS transition (`transform: translateY`, 200ms ease-out). Width: `w-[360px]`. Max height: `max-h-[520px]`.
+
+```
+╭─────────────────────────────────────────────────────╮
+│  🤖 Flowerk Intelligence                         ✕  │  ← header, bg-[#0D1112], text-white
+├─────────────────────────────────────────────────────┤
+│                                            ↑ scroll │
+│  ┌─ chat bubble ───────────────────────────────┐    │
+│  │  Invoice Approval runs weekly               │    │
+│  │  You've manually triggered this flow 9      │    │
+│  │  times this month, always for the same      │    │
+│  │  client. Want me to schedule it?            │    │
+│  │                                             │    │
+│  │  [✓ Approve]          [✕ Decline]           │    │
+│  └─────────────────────────────────────────────┘    │
+│                                                     │
+│  ┌─ chat bubble ───────────────────────────────┐    │
+│  │  Stalled document collection                │    │
+│  │  Q1 Compliance Audit has had 0 submissions  │    │
+│  │  for 9 days. Should I send a reminder?      │    │
+│  │                                             │    │
+│  │  [✓ Approve]          [✕ Decline]           │    │
+│  └─────────────────────────────────────────────┘    │
+│                                                     │
+│  ──────── See all requests in Workspaces ────────   │
+╰─────────────────────────────────────────────────────╯
+```
+
+**Chat bubble anatomy:**
+- White background (`bg-surface`), `rounded-2xl rounded-tl-sm`, `border border-border-default`, `shadow-sm`
+- Sender avatar: small 🤖 icon top-left of the bubble (like iMessage)
+- Title line: `text-[13px] font-semibold text-text-primary`
+- Body: `text-[12px] text-text-secondary leading-relaxed` — plain English, no jargon
+- Confidence indicator: a small muted line below body — `"Confidence: 82% · Risk: Low"` in `text-[10px] text-text-tertiary`
+- Action row: two buttons side by side
+
+**Action buttons:**
+- **Approve**: `bg-accent text-white rounded-xl px-4 py-1.5 text-[12px] font-semibold` — label is context-aware:
+  - `pattern_observed` → "Allow this"
+  - `permission_request` → "Grant permission"
+  - `action_ready` → "Do this now"
+- **Decline**: `border border-border-default text-text-secondary rounded-xl px-4 py-1.5 text-[12px]` → always "Decline"
+
+**After acting on a bubble:**
+- Optimistic UI: action buttons replaced immediately with a status line
+  - Approved: `✓ Approved` in `text-emerald-600 text-[11px]`
+  - Declined: `✗ Declined` in `text-text-tertiary text-[11px]`
+- Bubble fades to `opacity-50` and becomes non-interactive
+- 1.5 seconds later the bubble animates out (height collapses) and pending count decrements
+
+**All caught up empty state:**
+```
+│  ╭──────────────────────────────────────────╮  │
+│  │   ✓  You're all caught up                │  │
+│  │      No pending requests from Flowerk.   │  │
+│  ╰──────────────────────────────────────────╯  │
+```
+
+**Footer link:**
+- "See all requests in Workspaces →" → `router.push('/flows#system-requests')`
+- `text-[11px] text-accent hover:underline text-center`
+
+### Data behaviour
+- Fetches `GET /api/intelligence/suggestions?limit=10` on mount
+- Only suggestions with `confidence ≥ 0.70` are shown in the chat widget (lower-confidence items are visible only in the Workspaces inbox)
+- Ordered by `confidence DESC` — highest-confidence suggestion at top of chat
+- Re-fetches every 5 minutes via `setInterval` to pick up new suggestions without a page reload
+- Renders nothing (no pill, no window) when `pendingCount === 0` after the initial fetch completes
+
+### Animation spec
+- Collapsed → expanded: `transform translateY(100%) → translateY(0)` + `opacity 0 → 1`, 200ms ease-out
+- Expanded → collapsed: reverse, 150ms ease-in
+- New bubble appearing: `max-height 0 → auto` + `opacity 0 → 1`, 250ms ease-out
+- Bubble dismissal: `max-height auto → 0` + `opacity 1 → 0`, 300ms ease-in, then removed from DOM
 
 ---
 
@@ -370,14 +442,14 @@ The `flow_id` navigation always happens *after* the approve call, never instead 
 | `src/app/api/intelligence/suggestions/route.ts` | GET endpoint |
 | `src/app/api/intelligence/suggestions/[id]/approve/route.ts` | POST approve |
 | `src/app/api/intelligence/suggestions/[id]/dismiss/route.ts` | POST dismiss |
-| `src/components/intelligence/SuggestionNudge.tsx` | Dashboard nudge card |
+| `src/components/intelligence/IntelligenceChatWidget.tsx` | Global floating chat widget (bottom-right, all pages) |
 | `src/lib/intelligence/suggestions.ts` | Shared TypeScript types + fetch helpers |
 
 ### Modified files
 | Path | Change |
 |------|--------|
 | `workers/index.ts` | Register `intelligence_scan` job type + repeatable cron |
-| `src/components/dashboard/DashboardClientShell.tsx` | Insert `<SuggestionNudge />` above the `{/* KPI Cards */}` section (line ~635) |
+| `src/app/(app)/layout.tsx` | Add `<IntelligenceChatWidget />` before `</TourProvider>` |
 | `src/app/(app)/flows/WorkspacesClient.tsx` | Add System Requests section above flows grid |
 
 ---
@@ -387,8 +459,8 @@ The `flow_id` navigation always happens *after* the approve call, never instead 
 | Range | Behaviour |
 |-------|-----------|
 | 0.00 – 0.39 | Stored but not shown in UI |
-| 0.40 – 0.69 | Shown in Workspaces inbox only |
-| 0.70 – 1.00 | Shown in both Dashboard nudge and Workspaces inbox |
+| 0.40 – 0.69 | Shown in Workspaces System Requests inbox only |
+| 0.70 – 1.00 | Shown in both the chat widget (bottom-right) and Workspaces inbox |
 
 ---
 
@@ -410,7 +482,7 @@ This runs once per scan cycle (hourly), keeps the inbox clean, and avoids regist
 ## Error Handling
 
 - If `intelligence_scan` fails for a tenant, log the error with `maskRecord` and continue to the next tenant — a single tenant failure must not abort the whole scan
-- If `GET /api/intelligence/suggestions` errors, the Dashboard nudge renders nothing (graceful degradation — the core dashboard is unaffected)
+- If `GET /api/intelligence/suggestions` errors, the chat widget renders nothing (graceful degradation — no pill appears, all pages are unaffected)
 - If `POST approve/dismiss` errors, the optimistic UI reverts and shows an inline error message on the card
 
 ---
