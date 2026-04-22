@@ -7,6 +7,7 @@ import { browserTaskHandler } from './handlers/browserTaskHandler'
 import { previewHandler } from './handlers/previewHandler'
 import { intelligenceScanHandler } from './handlers/intelligenceScanHandler'
 import { createClient } from '@supabase/supabase-js'
+import { maskRecord } from '../src/lib/logs/maskSensitive'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -65,7 +66,7 @@ worker.on('completed', async (job) => {
 
 worker.on('failed', async (job, error) => {
   if (!job) return
-  console.error(`[Worker] Job ${job.id} (${job.name}) failed:`, error.message)
+  console.error('[Worker] Job failed:', maskRecord({ id: job.id, name: job.name, message: error.message }))
 
   if (job.data.jobRunId) {
     await supabase
@@ -134,6 +135,9 @@ healthServer.listen(HEALTH_PORT, () => {
 
 // Register repeatable jobs on startup
 async function registerRepeatableJobs() {
+  const repeatables = await flowQueue.getRepeatableJobs()
+  const alreadyRegistered = repeatables.some((r) => r.name === 'intelligence_scan')
+  if (alreadyRegistered) return
   await flowQueue.add('intelligence_scan', {}, {
     repeat: { every: 60 * 60 * 1000 },  // every 60 minutes
     jobId: 'intelligence_scan_repeatable',

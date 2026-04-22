@@ -451,8 +451,12 @@ export function WorkspacesClient({
   }, [flows])
 
   // ── Filtered activities ───────────────────────────────────────────────────
+  // Reset visible count whenever filters change
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE)
+  }, [activeDept, search, activeCategory, activeStatus, dateRange, sortOrder])
+
   const filteredActivities = useMemo(() => {
-    setVisibleCount(PAGE_SIZE)   // reset pagination whenever filters change
     let list = [...DEMO_ACTIVITIES]
 
     if (activeDept !== 'all') {

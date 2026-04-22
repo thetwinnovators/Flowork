@@ -1,7 +1,7 @@
 // src/components/intelligence/IntelligenceChatWidget.tsx
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { RiRobot2Line, RiCloseLine, RiCheckLine } from '@remixicon/react'
 import {
@@ -40,6 +40,7 @@ function capitalise(s: string): string {
 
 export function IntelligenceChatWidget() {
   const router = useRouter()
+  const mountedRef = useRef(true)
   const [isOpen, setIsOpen] = useState(false)
   const [suggestions, setSuggestions] = useState<IntelligenceSuggestion[]>([])
   const [bubbleStates, setBubbleStates] = useState<Record<string, BubbleStatus>>({})
@@ -56,6 +57,10 @@ export function IntelligenceChatWidget() {
     } finally {
       setIsLoading(false)
     }
+  }, [])
+
+  useEffect(() => {
+    return () => { mountedRef.current = false }
   }, [])
 
   useEffect(() => {
@@ -90,18 +95,24 @@ export function IntelligenceChatWidget() {
 
       // After 1.5s, start collapse animation, then remove from DOM
       setTimeout(() => {
+        if (!mountedRef.current) return
         setBubbleStates((prev) => ({
           ...prev,
           [suggestion.id]: { state: 'approved', removing: true },
         }))
         setTimeout(() => {
+          if (!mountedRef.current) return
           setSuggestions((prev) => prev.filter((s) => s.id !== suggestion.id))
         }, 300)
       }, 1500)
 
-      // Navigate to related flow if provided
+      // Navigate after removal animation completes — close widget first
       if (result.redirectTo) {
-        setTimeout(() => router.push(result.redirectTo!), 200)
+        setTimeout(() => {
+          if (!mountedRef.current) return
+          setIsOpen(false)
+          router.push(result.redirectTo!)
+        }, 1800)
       }
     } catch {
       // Revert on API failure
@@ -131,11 +142,13 @@ export function IntelligenceChatWidget() {
       await dismissSuggestion(suggestion.id, false)  // snooze for 7 days
 
       setTimeout(() => {
+        if (!mountedRef.current) return
         setBubbleStates((prev) => ({
           ...prev,
           [suggestion.id]: { state: 'declined', removing: true },
         }))
         setTimeout(() => {
+          if (!mountedRef.current) return
           setSuggestions((prev) => prev.filter((s) => s.id !== suggestion.id))
         }, 300)
       }, 1500)

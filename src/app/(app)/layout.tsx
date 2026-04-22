@@ -58,7 +58,9 @@ export default function AppLayout({
         </MainShell>
       </div>
       <TourGuide />
-      <IntelligenceChatWidget />
+      <Suspense fallback={null}>
+        <IntelligenceChatWidget />
+      </Suspense>
       </TourProvider>
       </ToastProvider>
     </AuthProvider>
