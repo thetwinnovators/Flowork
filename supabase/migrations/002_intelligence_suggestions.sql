@@ -56,10 +56,14 @@ CREATE INDEX idx_intelligence_suggestions_flow
 
 -- Dedup: one active suggestion per (tenant, type, entity)
 CREATE UNIQUE INDEX idx_intelligence_suggestions_dedup
-  ON intelligence_suggestions(tenant_id, type, related_entity)
+  ON intelligence_suggestions(tenant_id, type, COALESCE(related_entity, ''))
   WHERE status IN ('pending', 'snoozed');
 
 -- RLS
+-- Note: No INSERT policy is defined by design.
+-- Suggestions are created exclusively by the intelligence_scan BullMQ worker,
+-- which runs with SUPABASE_SERVICE_ROLE_KEY (bypasses RLS entirely).
+-- Authenticated users can only read and update (approve/dismiss) their own suggestions.
 ALTER TABLE intelligence_suggestions ENABLE ROW LEVEL SECURITY;
 
 -- Tenants can read their own suggestions
@@ -69,9 +73,15 @@ CREATE POLICY "suggestions_select" ON intelligence_suggestions
 -- Tenants can update status fields (approve/dismiss/snooze) on their own rows
 -- Service role bypasses RLS for worker inserts
 CREATE POLICY "suggestions_update" ON intelligence_suggestions
-  FOR UPDATE USING (tenant_id = auth.tenant_id());
+  FOR UPDATE
+  USING (tenant_id = auth.tenant_id())
+  WITH CHECK (tenant_id = auth.tenant_id());
 
 -- updated_at trigger (reuses existing function from 001_foundation.sql)
 CREATE TRIGGER intelligence_suggestions_updated_at
   BEFORE UPDATE ON intelligence_suggestions
   FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+-- Lifecycle note: Suggestions are soft-deleted via status = 'expired' or 'dismissed'.
+-- No DELETE RLS policy is needed — hard deletes are not exposed to clients.
+-- The intelligence_scan worker periodically sets status = 'expired' for stale rows.
