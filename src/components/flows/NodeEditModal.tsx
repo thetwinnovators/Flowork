@@ -1904,7 +1904,7 @@ export function NodeEditModal({ step, stepIndex, steps, onNavigateToStep, isOpen
                     // CRM
                     { value: 'hubspot',    label: 'HubSpot CRM',          connected: false, urlHint: 'https://api.hubapi.com/crm/v3/...' },
                     { value: 'salesforce', label: 'Salesforce',           connected: false, urlHint: 'https://yourinstance.salesforce.com/services/data/...' },
-                    { value: 'monday',     label: 'Monday.com',           connected: false, urlHint: 'https://api.monday.com/v2' },
+                    { value: 'monday',     label: 'Monday.com',           connected: true,  urlHint: 'https://api.monday.com/v2' },
                     // Accounting
                     { value: 'quickbooks', label: 'QuickBooks Online',    connected: false, urlHint: 'https://quickbooks.api.intuit.com/v3/company/...' },
                     { value: 'xero',       label: 'Xero',                 connected: false, urlHint: 'https://api.xero.com/api.xro/2.0/...' },
