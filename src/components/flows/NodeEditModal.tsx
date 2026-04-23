@@ -290,29 +290,25 @@ const EMAIL_PROVIDERS: EmailProviderOption[] = [
 ]
 
 function EmailProviderPicker({ value, onChange }: { value: EmailProvider; onChange: (p: EmailProvider) => void }) {
+  const current = EMAIL_PROVIDERS.find((p) => p.id === value)!
   return (
     <div>
-      <label className="text-[12px] font-medium text-text-secondary block mb-2">Email provider</label>
-      <div className="grid grid-cols-3 gap-2 mb-1">
-        {EMAIL_PROVIDERS.map((prov) => (
-          <button
-            key={prov.id}
-            type="button"
-            onClick={() => onChange(prov.id)}
-            className={[
-              'relative flex flex-col items-center gap-1.5 px-2 py-3 rounded-lg border text-center transition-all',
-              value === prov.id
-                ? 'border-accent bg-[var(--accent-light)] shadow-sm'
-                : 'border-border-default bg-surface hover:bg-teal-50 hover:border-teal-200',
-            ].join(' ')}
-          >
-            <AppLogo app={prov.logoKey} size={20} />
-            <span className="text-[10px] font-medium text-text-primary leading-tight">{prov.name}</span>
-            {prov.recommended && (
-              <span className="absolute top-1 right-1 px-1 rounded text-[8px] font-bold bg-accent/10 text-accent">Best</span>
-            )}
-          </button>
-        ))}
+      <label className="text-[12px] font-medium text-text-secondary block mb-1.5">Email provider</label>
+      <div className="flex items-center gap-2">
+        <div className="w-8 h-8 rounded-lg border border-border-default bg-surface flex items-center justify-center flex-shrink-0">
+          <AppLogo app={current.logoKey} size={18} />
+        </div>
+        <select
+          value={value}
+          onChange={(e) => onChange(e.target.value as EmailProvider)}
+          className="flex-1 rounded-lg border border-border-default bg-surface px-3 py-2.5 text-[14px] text-text-primary focus:border-accent focus:ring-1 focus:ring-accent/15 outline-none transition-all"
+        >
+          {EMAIL_PROVIDERS.map((prov) => (
+            <option key={prov.id} value={prov.id}>
+              {prov.name}{prov.recommended ? ' (Recommended)' : ''}
+            </option>
+          ))}
+        </select>
       </div>
     </div>
   )
