@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { humanizeCardKind, humanizeStepType } from '@/lib/utils/humanize'
 import { AppLogo, CARD_APP_MAP } from '@/components/ui/AppLogos'
 import {
@@ -272,19 +272,7 @@ export function DemoFlowCanvas({ flowName: initialName, flowStatus, initialSteps
   const [visitedSteps, setVisitedSteps] = useState<Set<string>>(new Set())
   const [setupBannerDismissed, setSetupBannerDismissed] = useState(false)
 
-  // Auto-open the modal when navigating from "New Flow"
-  useEffect(() => {
-    if (autoOpenModal) openAddMenu()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  // Auto-select the first step on load when coming from a template
-  useEffect(() => {
-    if (initialSteps.length > 0 && !autoOpenModal) {
-      setSelectedIdx(0)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  // Nothing auto-opens on load — the user picks their first action
 
   function openAddMenu() {
     const isTriggerMissing = !steps.some((s) => s.type === 'trigger')
