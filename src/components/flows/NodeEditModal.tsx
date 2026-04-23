@@ -650,7 +650,8 @@ export function NodeEditModal({ step, stepIndex, steps, onNavigateToStep, isOpen
 
   // Inline credential panel state
   const [connectingApp,  setConnectingApp]  = useState<string | null>(null)
-  const [connectedApps,  setConnectedApps]  = useState<Set<string>>(new Set())
+  // Pre-seed demo connections — Gmail is the active email integration
+  const [connectedApps,  setConnectedApps]  = useState<Set<string>>(new Set(['email-gmail']))
   const [credTesting,    setCredTesting]    = useState(false)
   const [credTestResult, setCredTestResult] = useState<'success' | 'error' | null>(null)
   const [credSaved,      setCredSaved]      = useState(false)

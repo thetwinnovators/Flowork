@@ -33,6 +33,8 @@ function BrandIcon({ children, bg = 'transparent' }: { children: React.ReactNode
 // Individual brand SVGs
 // eslint-disable-next-line @next/next/no-img-element
 const ResendLogo = () => <img src="/logos/resend.svg" alt="Resend" width={32} height={32} style={{ objectFit: 'contain' }} />
+// eslint-disable-next-line @next/next/no-img-element
+const GmailLogo = () => <img src="/logos/gmail.svg" alt="Gmail" width={32} height={32} style={{ objectFit: 'contain' }} />
 const SendGridLogo = () => (
   <svg width="32" height="32" viewBox="0 0 20 20" fill="none">
     <rect width="32" height="32" rx="4" fill="#1A82E2"/>
@@ -337,6 +339,21 @@ const INTEGRATIONS: Integration[] = [
       { key: 'from_name', label: 'Default Sender Name', type: 'text', placeholder: 'Flowerk.io' },
     ],
     docsUrl: 'https://resend.com/docs',
+  },
+  {
+    id: 'gmail',
+    name: 'Gmail',
+    description: 'Send emails directly from your Google Workspace or personal Gmail account. Ideal for teams already using Google.',
+    category: 'email',
+    icon: <GmailLogo />,
+    status: 'connected',
+    difficulty: 'quick',
+    rotationDueDays: 60,
+    fields: [
+      { key: 'client_id',     label: 'OAuth Client ID',  type: 'text',     placeholder: 'xxxx.apps.googleusercontent.com', credUrl: 'https://console.cloud.google.com', credUrlLabel: 'Google Console' },
+      { key: 'client_secret', label: 'Client Secret',    type: 'password', placeholder: 'GOCSPX-xxxx' },
+    ],
+    docsUrl: 'https://developers.google.com/gmail/api',
   },
   {
     id: 'sendgrid',
