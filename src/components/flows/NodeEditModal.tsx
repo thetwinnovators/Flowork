@@ -29,7 +29,7 @@ interface InlineIntegrationField {
   key: string; label: string; type: 'text' | 'password'
   placeholder: string; helpText?: string; credUrl?: string; credUrlLabel?: string
 }
-interface InlineIntegration { key: string; name: string; fields: InlineIntegrationField[] }
+interface InlineIntegration { key: string; name: string; logoKey?: string; fields: InlineIntegrationField[] }
 
 const INLINE_INTEGRATIONS: Record<string, InlineIntegration> = {
   Email: {
@@ -183,6 +183,44 @@ const INLINE_INTEGRATIONS: Record<string, InlineIntegration> = {
       { key: 'webhook_url', label: 'Webhook URL', type: 'text', placeholder: 'https://hook.eu1.make.com/...', helpText: 'Add a Custom Webhook module as your scenario trigger in Make.' },
     ],
   },
+  // ── Email provider credential configs ───────────────────────────────────────
+  'email-resend': {
+    key: 'email-resend', name: 'Resend', logoKey: 'Email',
+    fields: [
+      { key: 'api_key',     label: 'API Key',        type: 'password', placeholder: 're_xxxxxxxxxxxx',   helpText: 'Found in your Resend dashboard under API Keys.', credUrl: 'https://resend.com/api-keys', credUrlLabel: 'Get API Key' },
+      { key: 'from_domain', label: 'Sending Domain', type: 'text',     placeholder: 'yourcompany.com',   helpText: 'The verified domain emails will be sent from.' },
+    ],
+  },
+  'email-gmail': {
+    key: 'email-gmail', name: 'Gmail', logoKey: 'Gmail',
+    fields: [
+      { key: 'client_id',     label: 'OAuth Client ID', type: 'text',     placeholder: 'xxxx.apps.googleusercontent.com', credUrl: 'https://console.cloud.google.com', credUrlLabel: 'Google Console' },
+      { key: 'client_secret', label: 'Client Secret',   type: 'password', placeholder: 'GOCSPX-xxxx' },
+    ],
+  },
+  'email-outlook': {
+    key: 'email-outlook', name: 'Outlook / M365', logoKey: 'Outlook',
+    fields: [
+      { key: 'client_id',     label: 'Azure App Client ID', type: 'text',     placeholder: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx', credUrl: 'https://portal.azure.com', credUrlLabel: 'Azure Portal' },
+      { key: 'client_secret', label: 'Client Secret',       type: 'password', placeholder: 'xxxxxxxxxxxx' },
+    ],
+  },
+  'email-sendgrid': {
+    key: 'email-sendgrid', name: 'SendGrid', logoKey: 'SendGrid',
+    fields: [
+      { key: 'api_key',    label: 'API Key',    type: 'password', placeholder: 'SG.xxxxxxxxxxxx',         credUrl: 'https://app.sendgrid.com/settings/api_keys', credUrlLabel: 'SendGrid Dashboard' },
+      { key: 'from_email', label: 'From Email', type: 'text',     placeholder: 'noreply@yourcompany.com', helpText: 'Must be a verified sender address or domain.' },
+    ],
+  },
+  'email-smtp': {
+    key: 'email-smtp', name: 'Custom SMTP', logoKey: 'SMTP',
+    fields: [
+      { key: 'host',     label: 'SMTP Host',        type: 'text',     placeholder: 'smtp.yourmail.com' },
+      { key: 'port',     label: 'Port',             type: 'text',     placeholder: '587', helpText: 'Common ports: 587 (TLS) or 465 (SSL).' },
+      { key: 'username', label: 'Username / Email', type: 'text',     placeholder: 'you@yourcompany.com' },
+      { key: 'password', label: 'Password',         type: 'password', placeholder: '••••••••' },
+    ],
+  },
 }
 
 // ─── Storage providers ───────────────────────────────────────────────────────
@@ -204,16 +242,21 @@ interface StorageProviderMeta {
 
 // ─── App connection indicator ────────────────────────────────────────────────
 
-function AppConnectionPill({ appKey, connected = true, onConnect }: { appKey: string; connected?: boolean; onConnect?: (key: string) => void }) {
+function AppConnectionPill({ appKey, displayName, connected = true, onConnect }: { appKey: string; displayName?: string; connected?: boolean; onConnect?: (key: string) => void }) {
   const names: Record<string, string> = {
     Email: 'Resend (Email)', CRM: 'CRM (HubSpot)', Calendar: 'Google Drive',
     'Auto-fill Websites': 'Browser Automation', Stripe: 'Stripe', PayPal: 'PayPal',
   }
   return (
-    <div className="flex items-center justify-between px-3 py-2.5 rounded-lg border border-border-default bg-surface-sunken/50 mb-4">
+    <div className={[
+      'flex items-center justify-between px-3 py-2.5 rounded-lg border mb-4',
+      connected
+        ? 'border-[var(--accent-muted)] bg-[var(--accent-light)]'
+        : 'border-amber-200 bg-amber-50',
+    ].join(' ')}>
       <div className="flex items-center gap-2">
         <AppLogo app={appKey} size={18} />
-        <span className="text-[13px] font-medium text-text-primary">{names[appKey] ?? appKey}</span>
+        <span className="text-[13px] font-medium text-text-primary">{displayName ?? names[appKey] ?? appKey}</span>
       </div>
       {connected ? (
         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-medium text-emerald-700">
@@ -228,6 +271,49 @@ function AppConnectionPill({ appKey, connected = true, onConnect }: { appKey: st
           <RiKey2Line size={10} /> Connect
         </button>
       )}
+    </div>
+  )
+}
+
+// ─── Email provider picker ────────────────────────────────────────────────────
+
+type EmailProvider = 'resend' | 'gmail' | 'outlook' | 'sendgrid' | 'smtp'
+
+interface EmailProviderOption { id: EmailProvider; name: string; logoKey: string; recommended?: boolean }
+
+const EMAIL_PROVIDERS: EmailProviderOption[] = [
+  { id: 'resend',   name: 'Resend',         logoKey: 'Email',    recommended: true },
+  { id: 'gmail',    name: 'Gmail',           logoKey: 'Gmail' },
+  { id: 'outlook',  name: 'Outlook / M365',  logoKey: 'Outlook' },
+  { id: 'sendgrid', name: 'SendGrid',        logoKey: 'SendGrid' },
+  { id: 'smtp',     name: 'Custom SMTP',     logoKey: 'SMTP' },
+]
+
+function EmailProviderPicker({ value, onChange }: { value: EmailProvider; onChange: (p: EmailProvider) => void }) {
+  return (
+    <div>
+      <label className="text-[12px] font-medium text-text-secondary block mb-2">Email provider</label>
+      <div className="grid grid-cols-3 gap-2 mb-1">
+        {EMAIL_PROVIDERS.map((prov) => (
+          <button
+            key={prov.id}
+            type="button"
+            onClick={() => onChange(prov.id)}
+            className={[
+              'relative flex flex-col items-center gap-1.5 px-2 py-3 rounded-lg border text-center transition-all',
+              value === prov.id
+                ? 'border-accent bg-[var(--accent-light)] shadow-sm'
+                : 'border-border-default bg-surface hover:bg-teal-50 hover:border-teal-200',
+            ].join(' ')}
+          >
+            <AppLogo app={prov.logoKey} size={20} />
+            <span className="text-[10px] font-medium text-text-primary leading-tight">{prov.name}</span>
+            {prov.recommended && (
+              <span className="absolute top-1 right-1 px-1 rounded text-[8px] font-bold bg-accent/10 text-accent">Best</span>
+            )}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
@@ -599,6 +685,9 @@ export function NodeEditModal({ step, stepIndex, steps, onNavigateToStep, isOpen
       setCredTestResult('success')   // demo: always passes
     }, 1400)
   }
+
+  // Email provider selection (shared across email trigger / action steps)
+  const [emailProvider, setEmailProvider] = useState<EmailProvider>('resend')
 
   // Storage destination state (used by FileUploadInput, GeneratePdfAction, etc)
   const [storageProvider, setStorageProvider] = useState<StorageProvider>('supabase')
@@ -1085,7 +1174,19 @@ export function NodeEditModal({ step, stepIndex, steps, onNavigateToStep, isOpen
 
                 {step.type === 'trigger' && step.card_kind === 'EmailTrigger' && (
                   <>
-                    <AppConnectionPill appKey="Email" connected={connectedApps.has('Email')} onConnect={handleConnectApp} />
+                    <EmailProviderPicker value={emailProvider} onChange={setEmailProvider} />
+                    {(() => {
+                      const prov = EMAIL_PROVIDERS.find((p) => p.id === emailProvider)!
+                      const connKey = `email-${emailProvider}`
+                      return (
+                        <AppConnectionPill
+                          appKey={prov.logoKey}
+                          displayName={prov.name}
+                          connected={connectedApps.has(connKey)}
+                          onConnect={() => handleConnectApp(connKey)}
+                        />
+                      )
+                    })()}
                     <div>
                       <label className="text-[12px] font-medium text-text-secondary block mb-1.5">Which inbox to watch</label>
                       <input type="email" defaultValue="support@yourcompany.com" placeholder="e.g. invoices@yourcompany.com" className="w-full rounded-lg border border-border-default bg-surface px-4 py-2.5 text-[14px] text-text-primary placeholder-text-tertiary focus:border-accent focus:ring-1 focus:ring-accent/15 outline-none transition-all" />
@@ -1186,7 +1287,19 @@ export function NodeEditModal({ step, stepIndex, steps, onNavigateToStep, isOpen
 
                 {step.type === 'action' && step.card_kind === 'EmailAction' && (
                   <>
-                    <AppConnectionPill appKey="Email" connected={connectedApps.has('Email')} onConnect={handleConnectApp} />
+                    <EmailProviderPicker value={emailProvider} onChange={setEmailProvider} />
+                    {(() => {
+                      const prov = EMAIL_PROVIDERS.find((p) => p.id === emailProvider)!
+                      const connKey = `email-${emailProvider}`
+                      return (
+                        <AppConnectionPill
+                          appKey={prov.logoKey}
+                          displayName={prov.name}
+                          connected={connectedApps.has(connKey)}
+                          onConnect={() => handleConnectApp(connKey)}
+                        />
+                      )
+                    })()}
                     <div>
                       <label className="text-[12px] font-medium text-text-secondary block mb-1.5">Who should receive this email?</label>
                       <select
@@ -1639,7 +1752,19 @@ export function NodeEditModal({ step, stepIndex, steps, onNavigateToStep, isOpen
 
                 {step.type === 'action' && step.card_kind === 'DraftEmailAction' && (
                   <>
-                    <AppConnectionPill appKey="Email" connected={connectedApps.has('Email')} onConnect={handleConnectApp} />
+                    <EmailProviderPicker value={emailProvider} onChange={setEmailProvider} />
+                    {(() => {
+                      const prov = EMAIL_PROVIDERS.find((p) => p.id === emailProvider)!
+                      const connKey = `email-${emailProvider}`
+                      return (
+                        <AppConnectionPill
+                          appKey={prov.logoKey}
+                          displayName={prov.name}
+                          connected={connectedApps.has(connKey)}
+                          onConnect={() => handleConnectApp(connKey)}
+                        />
+                      )
+                    })()}
                     <div className="rounded-lg bg-blue-50 border border-blue-200 p-3 mb-1">
                       <p className="text-[12px] text-blue-800">This step creates a draft, it lands in your Drafts folder for you to review and send manually.</p>
                     </div>
@@ -1802,6 +1927,7 @@ export function NodeEditModal({ step, stepIndex, steps, onNavigateToStep, isOpen
                     { value: 'custom',     label: 'Custom endpoint',      connected: false, urlHint: 'https://your-api.example.com/webhook' },
                   ]
                   const selectedApp = WEBHOOK_APPS.find((a) => a.value === webhookApp) ?? WEBHOOK_APPS[0]
+                  const isWebhookConnected = selectedApp.connected || connectedApps.has(selectedApp.label)
                   return (
                     <>
                       {/* App selector */}
@@ -1849,9 +1975,14 @@ export function NodeEditModal({ step, stepIndex, steps, onNavigateToStep, isOpen
                       </div>
 
                       {/* Connection status pill for selected app */}
-                      <div className="flex items-center justify-between px-3 py-2 rounded-lg border border-[var(--accent-muted)] bg-[var(--accent-light)]">
+                      <div className={[
+                        'flex items-center justify-between px-3 py-2 rounded-lg border',
+                        isWebhookConnected
+                          ? 'border-[var(--accent-muted)] bg-[var(--accent-light)]'
+                          : 'border-amber-200 bg-amber-50',
+                      ].join(' ')}>
                         <span className="text-[12px] text-text-secondary">{selectedApp.label}</span>
-                        {selectedApp.connected || connectedApps.has(selectedApp.label) ? (
+                        {isWebhookConnected ? (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-medium text-emerald-700">
                             <RiCheckLine size={10} /> Connected
                           </span>
@@ -2278,7 +2409,7 @@ export function NodeEditModal({ step, stepIndex, steps, onNavigateToStep, isOpen
                       {/* Header */}
                       <div className="flex items-center gap-3 px-5 py-4 border-b border-border-subtle">
                         <div className="w-9 h-9 rounded-xl bg-surface-sunken flex items-center justify-center flex-shrink-0">
-                          <AppLogo app={connectingApp} size={20} />
+                          <AppLogo app={intg.logoKey ?? connectingApp} size={20} />
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-[14px] font-semibold text-text-primary leading-tight">Connect {intg.name}</p>
