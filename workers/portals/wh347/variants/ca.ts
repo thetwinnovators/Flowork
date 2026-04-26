@@ -1,0 +1,26 @@
+// California WH-347 variant — selectors are stubs, update with real portal inspection
+export const caVariant = {
+  name: 'California WH-347',
+  selectors: {
+    usernameInput: '#username',
+    passwordInput: '#password',
+    loginButton: 'button[type="submit"]',
+    wh347Link: 'a:has-text("Certified Payroll")',
+    formContainer: '.ca-payroll-form',
+    projectNameInput: '#projectName',
+    contractNumberInput: '#contractNumber',
+    weekEndingInput: '#weekEnding',
+    employeeRowTemplate: '.employee-row',
+    employeeNameInput: '.employee-name',
+    classificationInput: '.classification',
+    hoursInput: '.hours-worked',
+    rateInput: '.hourly-rate',
+    addRowButton: 'button:has-text("Add Employee")',
+    submitterNameInput: '#submitterName',
+    submitterTitleInput: '#submitterTitle',
+    certificationCheckbox: '#certify',
+    reviewButton: 'button:has-text("Review")',
+    submitButton: 'button:has-text("Submit")',
+    confirmationElement: '.confirmation-number',
+  },
+}

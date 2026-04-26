@@ -9,6 +9,8 @@ import { NavigationTracker } from '@/components/ui/NavigationTracker'
 import { Suspense } from 'react'
 import { DemoToggle } from '@/components/dashboard/DemoToggle'
 import { IntelligenceChatWidget } from '@/components/intelligence/IntelligenceChatWidget'
+import { ScenarioRunner } from '@/components/scenario/ScenarioRunner'
+import { ScenarioNotifications } from '@/components/scenario/ScenarioNotifications'
 
 export default function AppLayout({
   children,
@@ -61,6 +63,8 @@ export default function AppLayout({
       <Suspense fallback={null}>
         <IntelligenceChatWidget />
       </Suspense>
+      <ScenarioRunner />
+      <ScenarioNotifications />
       </TourProvider>
       </ToastProvider>
     </AuthProvider>

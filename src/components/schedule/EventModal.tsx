@@ -180,7 +180,7 @@ export function EventModal({ event, onClose, triggerRef }: EventModalProps) {
 
           {/* Why / metadata */}
           {(event.why || event.source || event.actor || event.owner) && (
-            <div className="rounded-xl bg-surface-sunken border border-border-subtle p-3.5 space-y-1.5">
+            <div className="space-y-1.5">
               {event.why && (
                 <p className="text-[12px] text-text-secondary">{event.why}</p>
               )}

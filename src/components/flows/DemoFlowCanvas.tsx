@@ -462,6 +462,12 @@ export function DemoFlowCanvas({ flowName: initialName, flowStatus, initialSteps
         </div>
         <div className="flex items-center gap-2">
           {saved && <span className="text-[12px] text-[var(--status-success)] font-medium">Saved!</span>}
+          <Link
+            href="/flows"
+            className="px-3 py-1.5 text-[13px] text-text-tertiary hover:text-text-secondary transition-colors"
+          >
+            Cancel
+          </Link>
           <button
             onClick={handleSave}
             className="px-3 py-1.5 rounded-lg border border-border-default bg-surface text-[13px] font-medium text-text-secondary hover:bg-surface-sunken transition-colors"
@@ -1037,7 +1043,13 @@ export function DemoFlowCanvas({ flowName: initialName, flowStatus, initialSteps
             {/* Amber warning strip at top */}
             <div className="h-1 w-full" style={{ background: 'linear-gradient(90deg, #F59E0B, #FB923C)' }} />
 
-            <div className="p-6">
+            {/* Illustration */}
+            <div className="relative overflow-hidden" style={{ height: 220 }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/d1.png" alt="" className="w-full h-full object-cover object-top" />
+            </div>
+
+            <div className="p-6 pt-3">
               {/* Icon + headline */}
               <div className="flex items-start gap-3 mb-4">
                 <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center flex-shrink-0">

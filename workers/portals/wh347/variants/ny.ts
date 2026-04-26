@@ -1,0 +1,26 @@
+// New York WH-347 variant — selectors are stubs, update with real portal inspection
+export const nyVariant = {
+  name: 'New York WH-347',
+  selectors: {
+    usernameInput: '#username',
+    passwordInput: '#password',
+    loginButton: 'button[type="submit"]',
+    wh347Link: 'a:has-text("Certified Payroll")',
+    formContainer: '.ny-payroll-form',
+    projectNameInput: '#projectName',
+    contractNumberInput: '#contractNumber',
+    weekEndingInput: '#weekEnding',
+    employeeRowTemplate: '.employee-row',
+    employeeNameInput: '.employee-name',
+    classificationInput: '.classification',
+    hoursInput: '.hours-worked',
+    rateInput: '.hourly-rate',
+    addRowButton: 'button:has-text("Add Row")',
+    submitterNameInput: '#submitterName',
+    submitterTitleInput: '#submitterTitle',
+    certificationCheckbox: '#certify',
+    reviewButton: 'button:has-text("Preview")',
+    submitButton: 'button:has-text("Submit")',
+    confirmationElement: '.confirmation-number',
+  },
+}

@@ -17,6 +17,7 @@ import {
   RiTimeLine,
   RiAlarmWarningLine,
   RiSearchLine,
+  RiAddCircleLine,
 } from '@remixicon/react'
 
 // ─── Brand logo helpers ──────────────────────────────────────────────────────
@@ -35,29 +36,15 @@ function BrandIcon({ children, bg = 'transparent' }: { children: React.ReactNode
 const ResendLogo = () => <img src="/logos/resend.svg" alt="Resend" width={32} height={32} style={{ objectFit: 'contain' }} />
 // eslint-disable-next-line @next/next/no-img-element
 const GmailLogo = () => <img src="/logos/gmail.svg" alt="Gmail" width={32} height={32} style={{ objectFit: 'contain' }} />
-const SendGridLogo = () => (
-  <svg width="32" height="32" viewBox="0 0 20 20" fill="none">
-    <rect width="32" height="32" rx="4" fill="#1A82E2"/>
-    <rect x="4" y="4" width="5" height="5" rx="1" fill="white"/>
-    <rect x="11" y="4" width="5" height="5" rx="1" fill="white" opacity="0.5"/>
-    <rect x="4" y="11" width="5" height="5" rx="1" fill="white" opacity="0.5"/>
-    <rect x="11" y="11" width="5" height="5" rx="1" fill="white"/>
-  </svg>
-)
+// eslint-disable-next-line @next/next/no-img-element
+const SendGridLogo = () => <img src="/logos/sendgrid.png" alt="SendGrid" width={32} height={32} style={{ objectFit: 'contain' }} />
 const GoogleCalendarLogo = () => (
   <svg width="32" height="32" viewBox="0 0 24 24" fill="#4285F4" xmlns="http://www.w3.org/2000/svg">
     <path d="M18.316 5.684H24v12.632h-5.684V5.684zM5.684 24h12.632v-5.684H5.684V24zM18.316 5.684V0H1.895A1.894 1.894 0 0 0 0 1.895v16.421h5.684V5.684h12.632zm-7.207 6.25v-.065c.272-.144.5-.349.687-.617s.279-.595.279-.982c0-.379-.099-.72-.3-1.025a2.05 2.05 0 0 0-.832-.714 2.703 2.703 0 0 0-1.197-.257c-.6 0-1.094.156-1.481.467-.386.311-.65.671-.793 1.078l1.085.452c.086-.249.224-.461.413-.633.189-.172.445-.257.767-.257.33 0 .602.088.816.264a.86.86 0 0 1 .322.703c0 .33-.12.589-.36.778-.24.19-.535.284-.886.284h-.567v1.085h.633c.407 0 .748.109 1.02.327.272.218.407.499.407.843 0 .336-.129.614-.387.832s-.565.327-.924.327c-.351 0-.651-.103-.897-.311-.248-.208-.422-.502-.521-.881l-1.096.452c.178.616.505 1.082.977 1.401.472.319.984.478 1.538.477a2.84 2.84 0 0 0 1.293-.291c.382-.193.684-.458.902-.794.218-.336.327-.72.327-1.149 0-.429-.115-.797-.344-1.105a2.067 2.067 0 0 0-.881-.689zm2.093-1.931l.602.913L15 10.045v5.744h1.187V8.446h-.827l-2.158 1.557zM22.105 0h-3.289v5.184H24V1.895A1.894 1.894 0 0 0 22.105 0zm-3.289 23.5l4.684-4.684h-4.684V23.5zM0 22.105C0 23.152.848 24 1.895 24h3.289v-5.184H0v3.289z"/>
   </svg>
 )
-const OutlookLogo = () => (
-  <svg width="32" height="32" viewBox="0 0 20 20" fill="none">
-    <rect width="32" height="32" rx="4" fill="#0078D4"/>
-    <rect x="2" y="5" width="9" height="10" rx="1.5" fill="#28A8E0"/>
-    <path d="M5 10a2.5 2.5 0 1 0 5 0 2.5 2.5 0 0 0-5 0z" fill="white"/>
-    <rect x="11" y="6" width="7" height="8" rx="1" fill="white" opacity="0.9"/>
-    <path d="M11 7l3.5 3 3.5-3" stroke="#0078D4" strokeWidth="1" fill="none"/>
-  </svg>
-)
+// eslint-disable-next-line @next/next/no-img-element
+const OutlookLogo = () => <img src="/logos/Microsoft_Outlook.svg" alt="Outlook" width={32} height={32} style={{ objectFit: 'contain' }} />
 const HubSpotLogo = () => (
   <svg width="32" height="32" viewBox="0 0 24 24" fill="#FF7A59" xmlns="http://www.w3.org/2000/svg">
     <path d="M18.164 7.93V5.084a2.198 2.198 0 001.267-1.978v-.067A2.2 2.2 0 0017.238.845h-.067a2.2 2.2 0 00-2.193 2.193v.067a2.196 2.196 0 001.252 1.973l.013.006v2.852a6.22 6.22 0 00-2.969 1.31l.012-.01-7.828-6.095A2.497 2.497 0 104.3 4.656l-.012.006 7.697 5.991a6.176 6.176 0 00-1.038 3.446c0 1.343.425 2.588 1.147 3.607l-.013-.02-2.342 2.343a1.968 1.968 0 00-.58-.095h-.002a2.033 2.033 0 102.033 2.033 1.978 1.978 0 00-.1-.595l.005.014 2.317-2.317a6.247 6.247 0 104.782-11.134l-.036-.005zm-.964 9.378a3.206 3.206 0 113.215-3.207v.002a3.206 3.206 0 01-3.207 3.207z"/>
@@ -304,6 +291,40 @@ const CalendlyLogo = () => (
   </svg>
 )
 
+const AppleMailLogo = () => (
+  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="24" height="24" rx="5" fill="#1C8BF5"/>
+    <rect x="4" y="7" width="16" height="11" rx="2" fill="white" opacity=".95"/>
+    <path d="M4 9l8 5.5L20 9" stroke="#1C8BF5" strokeWidth="1.5" fill="none" strokeLinecap="round"/>
+  </svg>
+)
+// eslint-disable-next-line @next/next/no-img-element
+const YahooMailLogo = () => <img src="/logos/yahoo-mail.png" alt="Yahoo Mail" width={32} height={32} style={{ objectFit: 'contain' }} />
+
+// ─── Letter icon (placeholder for catalog apps without logos) ─────────────────
+
+const LETTER_COLORS = [
+  'bg-blue-100 text-blue-700',
+  'bg-purple-100 text-purple-700',
+  'bg-amber-100 text-amber-700',
+  'bg-teal-100 text-teal-700',
+  'bg-rose-100 text-rose-700',
+  'bg-indigo-100 text-indigo-700',
+  'bg-emerald-100 text-emerald-700',
+  'bg-orange-100 text-orange-700',
+]
+function LetterIcon({ name, size = 32 }: { name: string; size?: number }) {
+  const idx = name.charCodeAt(0) % LETTER_COLORS.length
+  return (
+    <span
+      className={`inline-flex items-center justify-center rounded-lg font-bold flex-shrink-0 ${LETTER_COLORS[idx]}`}
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.44) }}
+    >
+      {name[0].toUpperCase()}
+    </span>
+  )
+}
+
 // ─── Integration definitions ─────────────────────────────────────────────────
 
 type IntegrationCategory = 'email' | 'calendar' | 'crm' | 'accounting' | 'mcp' | 'communication' | 'storage' | 'payment' | 'social' | 'productivity' | 'ecommerce' | 'marketing' | 'forms' | 'payroll'
@@ -386,6 +407,49 @@ const INTEGRATIONS: Integration[] = [
     ],
   },
   {
+    id: 'outlook',
+    name: 'Outlook / Microsoft 365',
+    description: 'Send and receive emails through your Outlook or Microsoft 365 account. Ideal for businesses running on the Microsoft ecosystem.',
+    category: 'email',
+    icon: <OutlookLogo />,
+    status: 'not_connected',
+    difficulty: 'moderate',
+    fields: [
+      { key: 'tenant_id',     label: 'Azure Tenant ID',          type: 'text',     placeholder: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx', helpText: 'Find this in the Azure Active Directory overview page.', credUrl: 'https://portal.azure.com', credUrlLabel: 'Azure Portal' },
+      { key: 'client_id',     label: 'Application (Client) ID',  type: 'text',     placeholder: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' },
+      { key: 'client_secret', label: 'Client Secret',            type: 'password', placeholder: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxx', helpText: 'Create a new client secret under App Registrations → Certificates & Secrets.' },
+    ],
+    docsUrl: 'https://learn.microsoft.com/en-us/graph/api/resources/mail-api-overview',
+  },
+  {
+    id: 'apple_mail',
+    name: 'Apple Mail (iCloud)',
+    description: 'Send emails through your iCloud account. Works best for personal or small business users on Apple devices.',
+    category: 'email',
+    icon: <AppleMailLogo />,
+    status: 'not_connected',
+    difficulty: 'moderate',
+    fields: [
+      { key: 'apple_id',      label: 'Apple ID (email)',      type: 'text',     placeholder: 'you@icloud.com' },
+      { key: 'app_password',  label: 'App-Specific Password', type: 'password', placeholder: 'xxxx-xxxx-xxxx-xxxx', helpText: 'Your main Apple ID password won\'t work here. Generate an app-specific password at appleid.apple.com.', credUrl: 'https://appleid.apple.com', credUrlLabel: 'Apple ID' },
+    ],
+    docsUrl: 'https://support.apple.com/en-us/102654',
+  },
+  {
+    id: 'yahoo',
+    name: 'Yahoo Mail',
+    description: 'Connect your Yahoo Mail account to send automated emails directly from your flows.',
+    category: 'email',
+    icon: <YahooMailLogo />,
+    status: 'not_connected',
+    difficulty: 'quick',
+    fields: [
+      { key: 'email',         label: 'Yahoo Email Address', type: 'text',     placeholder: 'you@yahoo.com' },
+      { key: 'app_password',  label: 'App Password',        type: 'password', placeholder: 'xxxx xxxx xxxx xxxx', helpText: 'Standard passwords won\'t work. Generate an app password from Yahoo Account Security settings.', credUrl: 'https://login.yahoo.com/myaccount/security/', credUrlLabel: 'Yahoo Security' },
+    ],
+    docsUrl: 'https://help.yahoo.com/kb/generate-third-party-passwords-sln15241.html',
+  },
+  {
     id: 'anthropic',
     name: 'Claude AI (Anthropic)',
     description: 'AI-powered document classification, form field mapping, and error analysis. Claude is used in advisory mode only — it never submits data to external portals.',
@@ -456,7 +520,8 @@ const INTEGRATIONS: Integration[] = [
     description: 'Sync flow deadlines, schedule automated reminders, and create calendar events when flows trigger. Ideal for appointment-based workflows.',
     category: 'calendar',
     icon: <GoogleCalendarLogo />,
-    status: 'not_connected',
+    status: 'connected',
+    rotationDueDays: 45,
     difficulty: 'moderate',
     fields: [
       { key: 'auth_method', label: 'Authentication', type: 'select', placeholder: 'OAuth 2.0', options: ['OAuth 2.0 (recommended)', 'Service Account'], helpText: 'OAuth lets users authorize their own calendars. Service Account is for a shared org calendar.' },
@@ -489,7 +554,8 @@ const INTEGRATIONS: Integration[] = [
     description: 'Sync contacts, create deals, and trigger flows from HubSpot events. Automatically update CRM records when flows complete.',
     category: 'crm',
     icon: <HubSpotLogo />,
-    status: 'not_connected',
+    status: 'connected',
+    rotationDueDays: 25,
     difficulty: 'quick',
     fields: [
       { key: 'api_key', label: 'Private App Token', type: 'password', placeholder: 'pat-xxxxxxxxxxxx', helpText: 'Create a private app in HubSpot > Settings > Integrations > Private Apps.' },
@@ -536,8 +602,9 @@ const INTEGRATIONS: Integration[] = [
     description: 'Auto-post invoices, sync payments, and reconcile accounts. Essential for construction, property management, and professional services businesses.',
     category: 'accounting',
     icon: <QuickBooksLogo />,
-    status: 'not_connected',
+    status: 'connected',
     difficulty: 'moderate',
+    rotationDueDays: 52,
     fields: [
       { key: 'auth_method', label: 'Authentication', type: 'select', placeholder: 'OAuth 2.0', options: ['OAuth 2.0 (recommended)'], helpText: 'QuickBooks requires OAuth 2.0. You\'ll be redirected to Intuit to authorize.' },
       { key: 'client_id', label: 'Client ID', type: 'text', placeholder: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxx' },
@@ -552,7 +619,8 @@ const INTEGRATIONS: Integration[] = [
     description: 'Sync invoices, bills, and bank transactions with Xero. Automate accounts receivable and payable workflows.',
     category: 'accounting',
     icon: <XeroLogo />,
-    status: 'not_connected',
+    status: 'connected',
+    rotationDueDays: 38,
     difficulty: 'moderate',
     fields: [
       { key: 'client_id',     label: 'Client ID',     type: 'text',     placeholder: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxx', credUrl: 'https://developer.xero.com/app/manage',                                                             credUrlLabel: 'developer.xero.com/app/manage' },
@@ -569,7 +637,8 @@ const INTEGRATIONS: Integration[] = [
     description: 'Send flow notifications, alerts, and approvals to Slack channels. Get real-time updates on automation activity.',
     category: 'communication',
     icon: <SlackLogo />,
-    status: 'not_connected',
+    status: 'connected',
+    rotationDueDays: 55,
     difficulty: 'quick',
     fields: [
       { key: 'webhook_url', label: 'Incoming Webhook URL', type: 'text', placeholder: 'https://hooks.slack.com/services/T.../B.../xxxx', helpText: 'Create an incoming webhook in your Slack workspace settings.' },
@@ -584,7 +653,8 @@ const INTEGRATIONS: Integration[] = [
     description: 'Post flow updates and approval requests to Teams channels. Integrates with your Microsoft 365 workspace.',
     category: 'communication',
     icon: <TeamsLogo />,
-    status: 'not_connected',
+    status: 'connected',
+    rotationDueDays: 62,
     difficulty: 'quick',
     fields: [
       { key: 'webhook_url', label: 'Incoming Webhook URL', type: 'text', placeholder: 'https://outlook.office.com/webhook/...', helpText: 'Add an Incoming Webhook connector to your Teams channel.' },
@@ -597,7 +667,8 @@ const INTEGRATIONS: Integration[] = [
     description: 'Send SMS notifications for urgent alerts, appointment reminders, and two-factor authentication in your flows.',
     category: 'communication',
     icon: <TwilioLogo />,
-    status: 'not_connected',
+    status: 'connected',
+    rotationDueDays: 18,
     difficulty: 'moderate',
     fields: [
       { key: 'account_sid', label: 'Account SID', type: 'text', placeholder: 'ACxxxxxxxxxxxxxxxxxxxxxxxxxxxx' },
@@ -614,7 +685,8 @@ const INTEGRATIONS: Integration[] = [
     description: 'Send documents for electronic signature directly from your flows. Track signing status and auto-file completed documents.',
     category: 'storage',
     icon: <DocuSignLogo />,
-    status: 'not_connected',
+    status: 'connected',
+    rotationDueDays: 70,
     difficulty: 'moderate',
     fields: [
       { key: 'integration_key', label: 'Integration Key', type: 'text', placeholder: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' },
@@ -630,7 +702,8 @@ const INTEGRATIONS: Integration[] = [
     description: 'Auto-save generated documents, store uploaded files, and organize flow outputs in Google Drive folders.',
     category: 'storage',
     icon: <GoogleDriveLogo />,
-    status: 'not_connected',
+    status: 'connected',
+    rotationDueDays: 90,
     difficulty: 'moderate',
     fields: [
       { key: 'client_id', label: 'OAuth Client ID', type: 'text', placeholder: 'xxxx.apps.googleusercontent.com' },
@@ -663,7 +736,8 @@ const INTEGRATIONS: Integration[] = [
     description: 'Post updates, share content, and trigger flows from LinkedIn company page activity and lead gen forms.',
     category: 'social',
     icon: <LinkedInLogo />,
-    status: 'not_connected',
+    status: 'connected',
+    rotationDueDays: 28,
     difficulty: 'moderate',
     fields: [
       { key: 'client_id',     label: 'Client ID',     type: 'text',     placeholder: '86xxxxxxxx', helpText: 'From your LinkedIn Developer app under Auth.' },
@@ -678,7 +752,8 @@ const INTEGRATIONS: Integration[] = [
     description: 'Publish posts to Pages, respond to lead ads, and trigger automations from Meta Business Suite events.',
     category: 'social',
     icon: <FacebookLogo />,
-    status: 'not_connected',
+    status: 'connected',
+    rotationDueDays: 33,
     difficulty: 'moderate',
     fields: [
       { key: 'app_id',          label: 'App ID',              type: 'text',     placeholder: '1234567890' },
@@ -740,7 +815,8 @@ const INTEGRATIONS: Integration[] = [
     description: 'Read and write data to Google Sheets automatically. Perfect for tracking clients, jobs, payments, and reports without a database.',
     category: 'productivity',
     icon: <GoogleSheetsLogo />,
-    status: 'not_connected',
+    status: 'connected',
+    rotationDueDays: 110,
     difficulty: 'quick',
     fields: [
       { key: 'client_id',     label: 'OAuth Client ID',  type: 'text',     placeholder: 'xxxx.apps.googleusercontent.com', helpText: 'Create a project at console.cloud.google.com and enable the Sheets API.' },
@@ -755,7 +831,8 @@ const INTEGRATIONS: Integration[] = [
     description: 'Sync flow data with Notion databases. Log clients, jobs, invoices, and tasks directly to your Notion workspace.',
     category: 'productivity',
     icon: <NotionLogo />,
-    status: 'not_connected',
+    status: 'connected',
+    rotationDueDays: 50,
     difficulty: 'quick',
     fields: [
       { key: 'api_key',    label: 'Integration Token', type: 'password', placeholder: 'secret_xxxxxxxxxxxx', helpText: 'Create an integration at notion.so/my-integrations, then share your database with it.' },
@@ -799,7 +876,8 @@ const INTEGRATIONS: Integration[] = [
     description: 'Trigger flows from new orders, abandoned carts, and customer events. Auto-generate invoices and update inventory from your Shopify store.',
     category: 'ecommerce',
     icon: <ShopifyLogo />,
-    status: 'not_connected',
+    status: 'connected',
+    rotationDueDays: 42,
     difficulty: 'moderate',
     fields: [
       { key: 'shop_domain',   label: 'Store Domain',     type: 'text',     placeholder: 'yourstore.myshopify.com' },
@@ -861,7 +939,8 @@ const INTEGRATIONS: Integration[] = [
     description: 'Add contacts to lists, trigger campaigns, and sync customer data from flows to Mailchimp. Great for follow-up sequences after a sale or onboarding.',
     category: 'marketing',
     icon: <MailchimpLogo />,
-    status: 'not_connected',
+    status: 'connected',
+    rotationDueDays: 65,
     difficulty: 'quick',
     fields: [
       { key: 'api_key',      label: 'API Key',         type: 'password', placeholder: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-us21', helpText: 'Generate at Mailchimp > Account > Extras > API Keys.' },
@@ -893,7 +972,8 @@ const INTEGRATIONS: Integration[] = [
     description: 'Trigger automation flows when a Typeform is submitted. Capture leads, intake forms, and survey responses directly into your workflows.',
     category: 'forms',
     icon: <TypeformLogo />,
-    status: 'not_connected',
+    status: 'connected',
+    rotationDueDays: 75,
     difficulty: 'quick',
     fields: [
       { key: 'api_token',  label: 'Personal Access Token', type: 'password', placeholder: 'tfp_xxxxxxxxxxxx', helpText: 'Create a token at admin.typeform.com/user/tokens.' },
@@ -954,7 +1034,8 @@ const INTEGRATIONS: Integration[] = [
     description: 'Trigger flows when appointments are booked, rescheduled, or cancelled. Automatically send confirmations, create invoices, or update your CRM.',
     category: 'calendar',
     icon: <CalendlyLogo />,
-    status: 'not_connected',
+    status: 'connected',
+    rotationDueDays: 80,
     difficulty: 'quick',
     fields: [
       { key: 'api_token',  label: 'Personal Access Token', type: 'password', placeholder: 'eyJhbGci…', helpText: 'Generate at calendly.com/integrations/api_webhooks.' },
@@ -1015,6 +1096,125 @@ const CATEGORY_LABELS: Record<string, { label: string; description: string }> = 
   storage:      { label: 'Documents & Storage',       description: 'File storage, e-signatures, and cloud drive integration for your automation outputs.' },
 }
 
+// ─── Category ordering (shared between page + BrowseAppsPanel) ───────────────
+
+const CATEGORY_ORDER: IntegrationCategory[] = [
+  'email', 'calendar', 'crm', 'accounting', 'ecommerce',
+  'productivity', 'marketing', 'forms', 'payroll',
+  'communication', 'payment', 'social', 'storage', 'mcp',
+]
+
+// ─── Additional apps catalog ──────────────────────────────────────────────────
+
+interface CatalogApp {
+  id: string
+  name: string
+  category: IntegrationCategory
+  description: string
+}
+
+const ADDITIONAL_APPS_CATALOG: CatalogApp[] = [
+  // Email Providers
+  { id: 'mailerlite',        name: 'MailerLite',               category: 'email',         description: 'Simple email automation for small businesses and content creators.' },
+  { id: 'brevo',             name: 'Brevo (Sendinblue)',        category: 'email',         description: 'Marketing and transactional email with SMS and WhatsApp messaging.' },
+  { id: 'postmark',          name: 'Postmark',                  category: 'email',         description: 'Fast transactional email delivery with extremely low bounce rates.' },
+  { id: 'mailgun',           name: 'Mailgun',                   category: 'email',         description: 'Developer-focused email delivery API for high-volume transactional mail.' },
+  { id: 'sparkpost',         name: 'SparkPost',                 category: 'email',         description: 'High-performance email delivery infrastructure for large-scale senders.' },
+  { id: 'zoho-mail',         name: 'Zoho Mail',                 category: 'email',         description: 'Business email hosting from Zoho. Works alongside Zoho CRM and Books.' },
+  // Calendar & Scheduling
+  { id: 'acuity',            name: 'Acuity Scheduling',         category: 'calendar',      description: 'Online scheduling and appointment booking for service-based businesses.' },
+  { id: 'cal',               name: 'Cal.com',                   category: 'calendar',      description: 'Open-source scheduling platform with Google Calendar and Outlook sync.' },
+  { id: 'booksy',            name: 'Booksy',                    category: 'calendar',      description: 'Appointment booking for hair, beauty, and wellness businesses.' },
+  { id: 'simplybook',        name: 'SimplyBook.me',             category: 'calendar',      description: 'Online booking system for service businesses with intake forms.' },
+  { id: 'squarespace-sched', name: 'Squarespace Scheduling',    category: 'calendar',      description: 'Scheduling tool built into Squarespace websites (formerly Acuity).' },
+  // CRM & Contacts
+  { id: 'pipedrive',         name: 'Pipedrive',                 category: 'crm',           description: 'Sales-focused CRM with visual pipeline management for small teams.' },
+  { id: 'zoho-crm',          name: 'Zoho CRM',                  category: 'crm',           description: 'Full-featured CRM with email, telephony, and social integrations.' },
+  { id: 'copper',            name: 'Copper',                    category: 'crm',           description: 'CRM built for Google Workspace. Syncs automatically with Gmail.' },
+  { id: 'keap',              name: 'Keap (Infusionsoft)',        category: 'crm',           description: 'CRM and marketing automation for small businesses including invoicing.' },
+  { id: 'close',             name: 'Close CRM',                 category: 'crm',           description: 'CRM with built-in calling, SMS, and email sequences for sales teams.' },
+  { id: 'freshsales',        name: 'Freshsales',                category: 'crm',           description: 'AI-powered CRM from Freshworks with built-in phone and chat.' },
+  // Accounting & Bookkeeping
+  { id: 'zoho-books',        name: 'Zoho Books',                category: 'accounting',    description: 'Online accounting software. Good alternative to QuickBooks for small teams.' },
+  { id: 'sage',              name: 'Sage',                      category: 'accounting',    description: 'Accounting and HR software for small to mid-sized businesses.' },
+  { id: 'harvest',           name: 'Harvest',                   category: 'accounting',    description: 'Time tracking and invoicing for freelancers and service businesses.' },
+  { id: 'bonsai',            name: 'Bonsai',                    category: 'accounting',    description: 'All-in-one platform for freelancers: contracts, invoices, and taxes.' },
+  { id: 'invoice-ninja',     name: 'Invoice Ninja',             category: 'accounting',    description: 'Free open-source invoicing and time tracking for freelancers.' },
+  { id: 'zoho-invoice',      name: 'Zoho Invoice',              category: 'accounting',    description: 'Simple invoicing software. Free for up to 1,000 invoices per year.' },
+  // Payments
+  { id: 'authorize-net',     name: 'Authorize.net',             category: 'payment',       description: 'Payment gateway widely used by US businesses. Supports cards and eChecks.' },
+  { id: 'braintree',         name: 'Braintree',                 category: 'payment',       description: 'Flexible payment platform from PayPal. Supports cards, PayPal, and Venmo.' },
+  { id: 'gocardless',        name: 'GoCardless',                category: 'payment',       description: 'Direct debit and recurring payments. Popular for subscriptions and B2B billing.' },
+  { id: 'klarna',            name: 'Klarna',                    category: 'payment',       description: 'Buy-now-pay-later platform. Increases conversion for product businesses.' },
+  { id: 'paddle',            name: 'Paddle',                    category: 'payment',       description: 'Payments and subscription management for SaaS businesses.' },
+  { id: 'lawpay',            name: 'LawPay',                    category: 'payment',       description: 'Payment processing designed specifically for law firms.' },
+  // E-commerce & POS
+  { id: 'bigcommerce',       name: 'BigCommerce',               category: 'ecommerce',     description: 'Enterprise-grade e-commerce platform. Alternative to Shopify for high volume.' },
+  { id: 'amazon',            name: 'Amazon Seller Central',     category: 'ecommerce',     description: 'Manage Amazon orders, inventory, and FBA fulfillment through your flows.' },
+  { id: 'ebay',              name: 'eBay',                      category: 'ecommerce',     description: 'Automate eBay order notifications, inventory updates, and listing management.' },
+  { id: 'wix-stores',        name: 'Wix Stores',                category: 'ecommerce',     description: 'Connect your Wix online store to automate orders and follow-ups.' },
+  { id: 'prestashop',        name: 'PrestaShop',                category: 'ecommerce',     description: 'Open-source e-commerce platform popular in Europe. Connect for order management.' },
+  // Productivity & Spreadsheets
+  { id: 'asana',             name: 'Asana',                     category: 'productivity',  description: 'Project and task management. Create tasks and projects from automation triggers.' },
+  { id: 'trello',            name: 'Trello',                    category: 'productivity',  description: 'Visual boards for project management. Add cards automatically from flows.' },
+  { id: 'clickup',           name: 'ClickUp',                   category: 'productivity',  description: 'All-in-one productivity platform. Create tasks, docs, and track time from flows.' },
+  { id: 'basecamp',          name: 'Basecamp',                  category: 'productivity',  description: 'Simple project management and team communication for small teams.' },
+  { id: 'linear',            name: 'Linear',                    category: 'productivity',  description: 'Issue tracking for software teams. Create and update issues from automation.' },
+  { id: 'jira',              name: 'Jira',                      category: 'productivity',  description: 'Issue and project tracking from Atlassian. Part of the Confluence ecosystem.' },
+  { id: 'todoist',           name: 'Todoist',                   category: 'productivity',  description: 'Task management for individuals and small teams. Simple and reliable.' },
+  { id: 'box',               name: 'Box',                       category: 'productivity',  description: 'Cloud content management. Store and collaborate on files from flow outputs.' },
+  { id: 'smartsheet',        name: 'Smartsheet',                category: 'productivity',  description: 'Spreadsheet-style project management. Good for construction and operations teams.' },
+  // Email Marketing
+  { id: 'activecampaign',    name: 'ActiveCampaign',            category: 'marketing',     description: 'Email marketing and CRM with advanced automation for service businesses.' },
+  { id: 'klaviyo',           name: 'Klaviyo',                   category: 'marketing',     description: 'E-commerce email and SMS marketing with deep Shopify and WooCommerce sync.' },
+  { id: 'campaign-monitor',  name: 'Campaign Monitor',          category: 'marketing',     description: 'Email marketing with beautiful templates and detailed analytics.' },
+  { id: 'aweber',            name: 'AWeber',                    category: 'marketing',     description: 'Email marketing and automation for small businesses and content creators.' },
+  { id: 'getresponse',       name: 'GetResponse',               category: 'marketing',     description: 'Email marketing with landing pages, webinars, and automation sequences.' },
+  { id: 'drip',              name: 'Drip',                      category: 'marketing',     description: 'E-commerce CRM with email and SMS. Focused on driving repeat revenue.' },
+  // Forms & Surveys
+  { id: 'gravity-forms',     name: 'Gravity Forms',             category: 'forms',         description: 'Advanced form plugin for WordPress. Trigger flows from any submission.' },
+  { id: 'formstack',         name: 'Formstack',                 category: 'forms',         description: 'Online form builder with workflow automation and document generation.' },
+  { id: 'wufoo',             name: 'Wufoo',                     category: 'forms',         description: 'Simple online forms. Connect to trigger flows from any Wufoo submission.' },
+  { id: 'surveymonkey',      name: 'SurveyMonkey',              category: 'forms',         description: 'Online surveys and feedback. Trigger flows when a survey is completed.' },
+  { id: 'google-forms',      name: 'Google Forms',              category: 'forms',         description: 'Free Google form builder. Connect via Google Sheets to capture responses.' },
+  { id: 'tally',             name: 'Tally',                     category: 'forms',         description: 'No-code form builder. Great for intake forms and client onboarding.' },
+  // Payroll & HR
+  { id: 'adp',               name: 'ADP',                       category: 'payroll',       description: 'Payroll and HR platform used by businesses of all sizes. Trigger onboarding flows.' },
+  { id: 'bamboohr',          name: 'BambooHR',                  category: 'payroll',       description: 'HR software for small and medium businesses. Sync employee records and events.' },
+  { id: 'rippling',          name: 'Rippling',                  category: 'payroll',       description: 'All-in-one HR, payroll, IT, and finance platform.' },
+  { id: 'paychex',           name: 'Paychex',                   category: 'payroll',       description: 'Payroll and HR for small to medium businesses. Automate notifications and reports.' },
+  { id: 'deputy',            name: 'Deputy',                    category: 'payroll',       description: 'Scheduling and timesheet management for shift workers.' },
+  { id: 'justworks',         name: 'Justworks',                 category: 'payroll',       description: 'PEO platform offering payroll, benefits, and HR compliance for small teams.' },
+  // Communication & Alerts
+  { id: 'telegram',          name: 'Telegram',                  category: 'communication', description: 'Send automated messages to Telegram bots and channels from your flows.' },
+  { id: 'discord',           name: 'Discord',                   category: 'communication', description: 'Post flow alerts and updates to Discord channels via webhooks.' },
+  { id: 'intercom',          name: 'Intercom',                  category: 'communication', description: 'Customer messaging. Create conversations and contacts from flow events.' },
+  { id: 'zendesk',           name: 'Zendesk',                   category: 'communication', description: 'Customer support ticketing. Auto-create or update tickets from automation flows.' },
+  { id: 'freshdesk',         name: 'Freshdesk',                 category: 'communication', description: 'Help desk software. Create and route support tickets from incoming requests.' },
+  { id: 'zoom',              name: 'Zoom',                      category: 'communication', description: 'Create and schedule Zoom meetings from your flows. Great for appointment booking.' },
+  { id: 'google-meet',       name: 'Google Meet',               category: 'communication', description: 'Create Google Meet links automatically when appointments are scheduled.' },
+  { id: 'front',             name: 'Front',                     category: 'communication', description: 'Shared team inbox for email, SMS, and chat. Route messages from your flows.' },
+  // Social Media
+  { id: 'buffer',            name: 'Buffer',                    category: 'social',        description: 'Social media scheduling. Queue posts from flows to LinkedIn, X, Facebook.' },
+  { id: 'hootsuite',         name: 'Hootsuite',                 category: 'social',        description: 'Social media management. Schedule and monitor posts across all channels.' },
+  { id: 'later',             name: 'Later',                     category: 'social',        description: 'Visual social media planner. Best for Instagram and Pinterest scheduling.' },
+  { id: 'pinterest',         name: 'Pinterest',                 category: 'social',        description: 'Create and schedule pins from your automation flows.' },
+  { id: 'twitter',           name: 'X (Twitter)',               category: 'social',        description: 'Post tweets and track mentions from your flows via the X API.' },
+  { id: 'youtube',           name: 'YouTube',                   category: 'social',        description: 'Upload videos, update metadata, and track activity via the YouTube API.' },
+  // Documents & Storage
+  { id: 's3',                name: 'Amazon S3',                 category: 'storage',       description: 'Object storage from AWS. Store and retrieve files from automation outputs.' },
+  { id: 'azure-blob',        name: 'Azure Blob Storage',        category: 'storage',       description: 'Cloud storage from Microsoft Azure. Store outputs and backups at scale.' },
+  { id: 'cloudinary',        name: 'Cloudinary',                category: 'storage',       description: 'Cloud image and video management. Auto-optimize and deliver media assets.' },
+  { id: 'backblaze',         name: 'Backblaze B2',              category: 'storage',       description: 'Low-cost cloud storage. Good for backing up flow outputs and generated files.' },
+  { id: 'hellosign',         name: 'HelloSign (Dropbox Sign)',  category: 'storage',       description: 'E-signature platform. Send contracts for signing directly from your flows.' },
+  // AI Assistants
+  { id: 'openai',            name: 'OpenAI (GPT)',              category: 'mcp',           description: 'GPT-4o and other OpenAI models for text generation, classification, and analysis.' },
+  { id: 'gemini',            name: 'Google Gemini',             category: 'mcp',           description: "Google's multimodal AI for document analysis, summarization, and extraction." },
+  { id: 'mistral',           name: 'Mistral AI',                category: 'mcp',           description: 'Open-weight language models for classification, summarization, and extraction.' },
+  { id: 'elevenlabs',        name: 'ElevenLabs',                category: 'mcp',           description: 'Text-to-speech and voice generation for automated audio notifications.' },
+  { id: 'cohere',            name: 'Cohere',                    category: 'mcp',           description: 'Enterprise-grade AI for text classification, embeddings, and generation.' },
+]
+
 // ─── Shared style maps ───────────────────────────────────────────────────────
 
 const DIFFICULTY_STYLES: Record<Difficulty, { label: string; bg: string; text: string }> = {
@@ -1029,9 +1229,192 @@ const STATUS_CONFIG = {
   error:         { label: 'Error',         color: 'text-[var(--status-error)]',   bg: 'bg-[var(--status-error-bg)]',   dot: 'bg-[var(--status-error)]'    },
 }
 
+// ─── Browse apps panel ────────────────────────────────────────────────────────
+
+function BrowseAppsPanel({
+  addedIds,
+  onAdd,
+  onClose,
+}: {
+  addedIds: Set<string>
+  onAdd: (id: string) => void
+  onClose: () => void
+}) {
+  const [query, setQuery] = useState('')
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => { setMounted(true) }, [])
+
+  useEffect(() => {
+    if (!mounted) return
+    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', handler)
+    return () => document.removeEventListener('keydown', handler)
+  }, [mounted, onClose])
+
+  if (!mounted) return null
+
+  const q = query.trim().toLowerCase()
+  const filtered = q
+    ? ADDITIONAL_APPS_CATALOG.filter(a =>
+        a.name.toLowerCase().includes(q) ||
+        a.description.toLowerCase().includes(q)
+      )
+    : ADDITIONAL_APPS_CATALOG
+
+  // Group by category in the canonical order
+  const groups = CATEGORY_ORDER
+    .map(cat => ({ cat, items: filtered.filter(a => a.category === cat) }))
+    .filter(g => g.items.length > 0)
+
+  const totalAdded = [...addedIds].filter(id => ADDITIONAL_APPS_CATALOG.some(a => a.id === id)).length
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
+      style={{ background: 'rgba(0,0,0,0.45)' }}
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden"
+        onClick={e => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="flex items-center gap-3 px-5 pt-5 pb-4 border-b border-border-subtle">
+          <div className="w-9 h-9 rounded-xl bg-accent/10 flex items-center justify-center flex-shrink-0">
+            <RiAddCircleLine size={17} className="text-accent" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <h2 className="text-[15px] font-semibold text-text-primary">Add more integrations</h2>
+            <p className="text-[11px] text-text-tertiary mt-0.5">
+              {totalAdded > 0
+                ? `${totalAdded} app${totalAdded > 1 ? 's' : ''} added to your workspace`
+                : `Browse ${ADDITIONAL_APPS_CATALOG.length} additional apps`}
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            className="w-7 h-7 rounded-lg hover:bg-surface flex items-center justify-center text-text-tertiary hover:text-text-primary transition-colors"
+          >
+            <RiCloseLine size={16} />
+          </button>
+        </div>
+
+        {/* Search */}
+        <div className="px-5 py-3 border-b border-border-subtle">
+          <div className="relative">
+            <RiSearchLine size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary pointer-events-none" />
+            <input
+              autoFocus
+              type="text"
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              placeholder="Search apps…"
+              className="w-full rounded-lg border border-border-default bg-surface pl-8 pr-8 py-2 text-[13px] text-text-primary placeholder-text-tertiary focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none transition-all"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-text-tertiary hover:text-text-primary"
+              >
+                <RiCloseLine size={13} />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* App list */}
+        <div className="flex-1 overflow-y-auto">
+          {groups.length === 0 ? (
+            <p className="text-center py-16 text-[13px] text-text-tertiary">
+              No apps match &ldquo;{query}&rdquo;
+            </p>
+          ) : (
+            groups.map(({ cat, items }) => (
+              <div key={cat}>
+                {/* Category header */}
+                <div className="sticky top-0 bg-surface-sunken/90 backdrop-blur-sm z-10 px-5 py-2 border-b border-border-subtle">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-text-tertiary">
+                    {CATEGORY_LABELS[cat].label}
+                  </p>
+                </div>
+
+                {/* App rows */}
+                {items.map(app => {
+                  const isAdded = addedIds.has(app.id)
+                  return (
+                    <div
+                      key={app.id}
+                      className="flex items-center gap-3 px-5 py-3 hover:bg-surface-sunken transition-colors"
+                    >
+                      <LetterIcon name={app.name} size={32} />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[13px] font-medium text-text-primary leading-tight">{app.name}</p>
+                        <p className="text-[11px] text-text-tertiary mt-0.5 leading-snug line-clamp-1">{app.description}</p>
+                      </div>
+                      <button
+                        onClick={() => !isAdded && onAdd(app.id)}
+                        disabled={isAdded}
+                        className={[
+                          'inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-[11px] font-semibold flex-shrink-0 transition-all',
+                          isAdded
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default'
+                            : 'bg-accent text-white hover:bg-accent/90',
+                        ].join(' ')}
+                      >
+                        {isAdded ? (
+                          <><RiCheckLine size={11} /> Added</>
+                        ) : (
+                          '+ Add'
+                        )}
+                      </button>
+                    </div>
+                  )
+                })}
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="flex items-center justify-between px-5 py-3 border-t border-border-subtle bg-surface-sunken">
+          <p className="text-[11px] text-text-tertiary">
+            Added apps appear in your integrations grid as &ldquo;Not connected&rdquo; — click to configure credentials.
+          </p>
+          <button
+            onClick={onClose}
+            className="text-[12px] font-medium text-text-secondary hover:text-text-primary transition-colors"
+          >
+            Done
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body
+  )
+}
+
 // ─── Modal ───────────────────────────────────────────────────────────────────
 
-function IntegrationModal({ integration, onClose }: { integration: Integration; onClose: () => void }) {
+function IntegrationModal({
+  integration,
+  onClose,
+  isPrimary,
+  isSecondary,
+  onSetPrimary,
+  onSetSecondary,
+  onClearPrimary,
+  onClearSecondary,
+}: {
+  integration: Integration
+  onClose: () => void
+  isPrimary?: boolean
+  isSecondary?: boolean
+  onSetPrimary?: () => void
+  onSetSecondary?: () => void
+  onClearPrimary?: () => void
+  onClearSecondary?: () => void
+}) {
   const [testing, setTesting] = useState(false)
   const [testResult, setTestResult] = useState<'success' | 'error' | null>(null)
   const [mounted, setMounted] = useState(false)
@@ -1093,6 +1476,34 @@ function IntegrationModal({ integration, onClose }: { integration: Integration; 
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
           {/* Description */}
           <p className="text-[13px] text-text-secondary leading-relaxed">{integration.description}</p>
+
+          {/* Primary / Fallback role buttons */}
+          {integration.status === 'connected' && (
+            <div className="flex items-center gap-2">
+              <button
+                onClick={isPrimary ? onClearPrimary : onSetPrimary}
+                className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border text-[12px] font-semibold transition-colors ${
+                  isPrimary
+                    ? 'bg-teal-50 text-teal-800 border-teal-300 hover:bg-white'
+                    : 'bg-white text-text-secondary border-border-default hover:border-teal-300 hover:text-teal-700 hover:bg-teal-50'
+                }`}
+              >
+                <span>{isPrimary ? '★' : '☆'}</span>
+                {isPrimary ? 'Primary app' : 'Set as Primary'}
+              </button>
+              <button
+                onClick={isSecondary ? onClearSecondary : onSetSecondary}
+                className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border text-[12px] font-semibold transition-colors ${
+                  isSecondary
+                    ? 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-white'
+                    : 'bg-white text-text-secondary border-border-default hover:border-amber-300 hover:text-amber-700 hover:bg-amber-50'
+                }`}
+              >
+                <span>{isSecondary ? '⤷' : '⤷'}</span>
+                {isSecondary ? 'Fallback app' : 'Set as Fallback'}
+              </button>
+            </div>
+          )}
 
           {/* Key rotation banner */}
           {integration.status === 'connected' && integration.rotationDueDays != null && (
@@ -1189,35 +1600,65 @@ function IntegrationModal({ integration, onClose }: { integration: Integration; 
 
 // ─── Tile card ───────────────────────────────────────────────────────────────
 
-function IntegrationCard({ integration, onOpen }: { integration: Integration; onOpen: () => void }) {
+function IntegrationCard({
+  integration,
+  onOpen,
+  role,
+}: {
+  integration: Integration
+  onOpen: () => void
+  role?: 'primary' | 'secondary'
+}) {
   const status = STATUS_CONFIG[integration.status]
   const diff   = DIFFICULTY_STYLES[integration.difficulty]
 
   return (
     <button
       onClick={onOpen}
-      className="bg-surface rounded-xl border border-border-default overflow-hidden flex flex-col p-4 text-left w-full hover:shadow-md hover:border-border-strong transition-all group"
+      className={`bg-surface rounded-xl border overflow-hidden flex flex-col p-4 text-left w-full hover:shadow-md transition-all group ${
+        role === 'primary'
+          ? 'border-teal-300 ring-1 ring-teal-200 hover:border-teal-400'
+          : role === 'secondary'
+            ? 'border-amber-300 ring-1 ring-amber-100 hover:border-amber-400'
+            : 'border-border-default hover:border-border-strong'
+      }`}
     >
       {/* Logo + status */}
       <div className="flex items-start justify-between mb-3">
         <div className="flex-shrink-0">
           {integration.icon}
         </div>
-        <span className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full ${status.bg} ${status.color}`}>
-          <span className={`w-1.5 h-1.5 rounded-full ${status.dot}`} />
-          {status.label}
-        </span>
+        <div className="flex items-center gap-1.5">
+          {role && (
+            <span className={`inline-flex items-center gap-1 text-[9px] font-bold px-1.5 py-0.5 rounded-full border ${
+              role === 'primary'
+                ? 'bg-teal-50 text-teal-700 border-teal-200'
+                : 'bg-amber-50 text-amber-700 border-amber-200'
+            }`}>
+              {role === 'primary' ? '★ Primary' : '⤷ Fallback'}
+            </span>
+          )}
+          <span className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full ${status.bg} ${status.color}`}>
+            <span className={`w-1.5 h-1.5 rounded-full ${status.dot}`} />
+            {status.label}
+          </span>
+        </div>
       </div>
 
       {/* Name */}
       <p className="text-[14px] font-semibold text-text-primary mb-1 group-hover:text-accent transition-colors">{integration.name}</p>
 
       {/* Description */}
-      <p className="text-[12px] text-text-secondary leading-relaxed line-clamp-2 mb-3 flex-1">{integration.description}</p>
+      <p className="text-[12px] text-text-secondary leading-relaxed mb-3 flex-1">{integration.description}</p>
 
-      {/* Key rotation warning strip */}
+      {/* Difficulty */}
+      <span className={`self-start inline-flex items-center text-[10px] font-medium px-2 py-0.5 rounded-full ${diff.bg} ${diff.text}`}>
+        {diff.label}
+      </span>
+
+      {/* Key rotation warning strip — always at bottom */}
       {integration.status === 'connected' && integration.rotationDueDays != null && (
-        <div className={`flex items-center gap-1.5 text-[10px] font-semibold px-2 py-1.5 rounded-lg mb-2 ${
+        <div className={`flex items-center gap-1.5 text-[10px] font-semibold px-2 py-1.5 rounded-lg mt-2 ${
           integration.rotationDueDays <= 0
             ? 'bg-[var(--status-error-bg)] text-[var(--status-error)]'
             : 'bg-amber-50 text-amber-700'
@@ -1230,12 +1671,70 @@ function IntegrationCard({ integration, onOpen }: { integration: Integration; on
             : `Rotate key in ${integration.rotationDueDays} days`}
         </div>
       )}
-
-      {/* Difficulty */}
-      <span className={`self-start inline-flex items-center text-[10px] font-medium px-2 py-0.5 rounded-full ${diff.bg} ${diff.text}`}>
-        {diff.label}
-      </span>
     </button>
+  )
+}
+
+// ─── Category defaults picker ────────────────────────────────────────────────
+
+function CategoryDefaultsPicker({
+  connected,
+  primaryId,
+  secondaryId,
+  onPrimary,
+  onSecondary,
+}: {
+  connected: Integration[]
+  primaryId?: string
+  secondaryId?: string
+  onPrimary: (id: string) => void
+  onSecondary: (id: string) => void
+}) {
+  if (connected.length === 0) return null
+  const fallbackOptions = connected.filter(i => i.id !== primaryId)
+  return (
+    <div className="flex items-center gap-2 flex-shrink-0 ml-auto">
+      {/* Primary */}
+      <div className="flex items-center gap-1">
+        <span className="text-[9px] font-bold text-teal-700 uppercase tracking-wide">Primary</span>
+        <select
+          value={primaryId ?? ''}
+          onChange={e => {
+            const newPrimary = e.target.value
+            // If new primary matches existing secondary, clear secondary
+            if (newPrimary && newPrimary === secondaryId) onSecondary('')
+            onPrimary(newPrimary)
+          }}
+          onClick={e => e.stopPropagation()}
+          className="w-28 text-[11px] border border-teal-200 bg-white text-teal-800 rounded-lg px-2 py-1 outline-none focus:ring-1 focus:ring-teal-400 cursor-pointer"
+        >
+          <option value="">None</option>
+          {connected.map(i => (
+            <option key={i.id} value={i.id}>{i.name}</option>
+          ))}
+        </select>
+      </div>
+      {/* Fallback — only show if ≥2 connected */}
+      {connected.length >= 2 && (
+        <>
+          <span className="text-[10px] text-text-tertiary">·</span>
+          <div className="flex items-center gap-1">
+            <span className="text-[9px] font-bold text-amber-700 uppercase tracking-wide">Fallback</span>
+            <select
+              value={secondaryId ?? ''}
+              onChange={e => onSecondary(e.target.value)}
+              onClick={e => e.stopPropagation()}
+              className="w-28 text-[11px] border border-amber-200 bg-white text-amber-800 rounded-lg px-2 py-1 outline-none focus:ring-1 focus:ring-amber-400 cursor-pointer"
+            >
+              <option value="">None</option>
+              {fallbackOptions.map(i => (
+                <option key={i.id} value={i.id}>{i.name}</option>
+              ))}
+            </select>
+          </div>
+        </>
+      )}
+    </div>
   )
 }
 
@@ -1252,24 +1751,71 @@ export default function IntegrationsPage() {
     }
   }, [role, isLoading, router])
 
-  const CATEGORY_ORDER: IntegrationCategory[] = ['email', 'calendar', 'crm', 'accounting', 'ecommerce', 'productivity', 'marketing', 'forms', 'payroll', 'communication', 'payment', 'social', 'storage', 'mcp']
-  const [selected,     setSelected]    = useState<Integration | null>(null)
-  const [search,       setSearch]      = useState('')
+  const [selected,      setSelected]     = useState<Integration | null>(null)
+  const [search,        setSearch]       = useState('')
   type FilterKey = 'all' | 'connected' | 'attention' | IntegrationCategory
-  const [activeFilter, setActiveFilter] = useState<FilterKey>('all')
+  const [activeFilter,  setActiveFilter] = useState<FilterKey>('all')
+  const [addedAppIds,   setAddedAppIds]  = useState<Set<string>>(new Set())
+  const [showBrowse,    setShowBrowse]   = useState(false)
+  // Primary / fallback selections per category — persisted to localStorage
+  const [primaryApps, setPrimaryApps] = useState<Partial<Record<IntegrationCategory, string>>>(() => {
+    if (typeof window === 'undefined') return {}
+    try { return JSON.parse(localStorage.getItem('fw:integration:primary') ?? '{}') } catch { return {} }
+  })
+  const [secondaryApps, setSecondaryApps] = useState<Partial<Record<IntegrationCategory, string>>>(() => {
+    if (typeof window === 'undefined') return {}
+    try { return JSON.parse(localStorage.getItem('fw:integration:secondary') ?? '{}') } catch { return {} }
+  })
+
+  // Persist whenever selections change
+  useEffect(() => {
+    try { localStorage.setItem('fw:integration:primary', JSON.stringify(primaryApps)) } catch {}
+  }, [primaryApps])
+  useEffect(() => {
+    try { localStorage.setItem('fw:integration:secondary', JSON.stringify(secondaryApps)) } catch {}
+  }, [secondaryApps])
+
+  function addApp(id: string) {
+    setAddedAppIds(prev => { const s = new Set(prev); s.add(id); return s })
+  }
+
+  const addedIntegrations: Integration[] = [...addedAppIds].map(id => {
+    const app = ADDITIONAL_APPS_CATALOG.find(a => a.id === id)!
+    return {
+      id:          app.id,
+      name:        app.name,
+      description: app.description,
+      category:    app.category,
+      icon:        <LetterIcon name={app.name} />,
+      status:      'not_connected' as const,
+      difficulty:  'moderate' as const,
+      fields:      [],
+    }
+  })
+
+  const allIntegrations: Integration[] = [...INTEGRATIONS, ...addedIntegrations]
+
+  // Auto-open the modal for a specific integration via ?open=<id> URL param
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const openId = new URLSearchParams(window.location.search).get('open')
+    if (!openId) return
+    const match = INTEGRATIONS.find(i => i.id === openId)
+    if (match) setSelected(match)
+  }, [])
 
   if (isLoading || role === 'staff') return null
 
   // ── Counts ────────────────────────────────────────────────────────────────
-  const connectedCount = INTEGRATIONS.filter(i => i.status === 'connected').length
-  const attentionCount = INTEGRATIONS.filter(i => i.status === 'connected' && i.rotationDueDays != null).length
+  const connectedCount = allIntegrations.filter(i => i.status === 'connected').length
+  const attentionCount = allIntegrations.filter(i => i.status === 'connected' && i.rotationDueDays != null).length
   const catCounts      = Object.fromEntries(
-    CATEGORY_ORDER.map(cat => [cat, INTEGRATIONS.filter(i => i.category === cat).length])
+    CATEGORY_ORDER.map(cat => [cat, allIntegrations.filter(i => i.category === cat).length])
   ) as Record<IntegrationCategory, number>
 
   // ── Nav items ─────────────────────────────────────────────────────────────
   const TOP_NAV: { key: FilterKey; label: string; count: number; alert?: boolean }[] = [
-    { key: 'all',       label: 'All',            count: INTEGRATIONS.length },
+    { key: 'all',       label: 'All',            count: allIntegrations.length },
     { key: 'connected', label: 'Connected',       count: connectedCount },
     { key: 'attention', label: 'Needs Attention', count: attentionCount, alert: attentionCount > 0 },
   ]
@@ -1280,11 +1826,20 @@ export default function IntegrationsPage() {
   }))
 
   // ── Grid helper ───────────────────────────────────────────────────────────
-  function renderGrid(items: Integration[]) {
+  function renderGrid(items: Integration[], primaryId?: string, secondaryId?: string) {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
         {items.map(integration => (
-          <IntegrationCard key={integration.id} integration={integration} onOpen={() => setSelected(integration)} />
+          <IntegrationCard
+            key={integration.id}
+            integration={integration}
+            onOpen={() => setSelected(integration)}
+            role={
+              integration.id === primaryId ? 'primary'
+              : integration.id === secondaryId ? 'secondary'
+              : undefined
+            }
+          />
         ))}
       </div>
     )
@@ -1327,7 +1882,7 @@ export default function IntegrationsPage() {
   // ── Search ────────────────────────────────────────────────────────────────
   const searchQuery = search.trim().toLowerCase()
   const searchResults = searchQuery.length > 0
-    ? INTEGRATIONS.filter(i =>
+    ? allIntegrations.filter(i =>
         i.name.toLowerCase().includes(searchQuery) ||
         i.description.toLowerCase().includes(searchQuery)
       )
@@ -1338,33 +1893,45 @@ export default function IntegrationsPage() {
     <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto">
 
       {/* Header */}
-      <div className="mb-8">
-        <div className="flex items-center gap-2.5">
-          <RiPlugLine size={20} className="text-accent" />
-          <h1 className="text-2xl font-bold text-text-primary tracking-tight">Integrations</h1>
+      <div className="mb-8 flex items-start justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <RiPlugLine size={20} className="text-accent" />
+            <h1 className="text-2xl font-bold text-text-primary tracking-tight">Integrations</h1>
+          </div>
+          <p className="mt-1 text-[13px] text-text-secondary">
+            Connect email providers, AI models, payment processors, and storage to power your automation flows.
+          </p>
         </div>
-        <p className="mt-1 text-[13px] text-text-secondary">
-          Connect email providers, AI models, payment processors, and storage to power your automation flows.
-        </p>
+        <button
+          onClick={() => setShowBrowse(true)}
+          className="flex-shrink-0 btn-primary mt-1"
+        >
+          <RiAddCircleLine size={14} />
+          Add more apps
+        </button>
       </div>
 
       {/* Sidebar layout */}
-      <div className="flex gap-8 items-start">
+      <div className="flex gap-8">
 
         {/* ── Left sidebar nav ──────────────────────────────────────────── */}
-        <div className="w-[180px] flex-shrink-0 sticky top-8">
+        {/* Spacer keeps the flex column width; inner div is sticky within the scroll container */}
+        <div className="w-[220px] flex-shrink-0">
+          <div className="sticky top-8 w-[220px] overflow-y-auto pb-8" style={{ maxHeight: 'calc(100vh - 2rem)' }}>
 
-          {/* Status group */}
-          <p className="text-[10px] font-semibold text-text-tertiary uppercase tracking-widest px-2 mb-2">Filter</p>
-          <nav className="space-y-0.5 mb-5">
-            {TOP_NAV.map(item => <NavBtn key={item.key} item={item} />)}
-          </nav>
+            {/* Status group */}
+            <p className="text-[10px] font-semibold text-text-tertiary uppercase tracking-widest px-2 mb-2">Filter</p>
+            <nav className="space-y-0.5 mb-5">
+              {TOP_NAV.map(item => <NavBtn key={item.key} item={item} />)}
+            </nav>
 
-          {/* Category group */}
-          <p className="text-[10px] font-semibold text-text-tertiary uppercase tracking-widest px-2 mb-2">Category</p>
-          <nav className="space-y-0.5">
-            {CAT_NAV.map(item => <NavBtn key={item.key} item={item} />)}
-          </nav>
+            {/* Category group */}
+            <p className="text-[10px] font-semibold text-text-tertiary uppercase tracking-widest px-2 mb-2">Category</p>
+            <nav className="space-y-0.5">
+              {CAT_NAV.map(item => <NavBtn key={item.key} item={item} />)}
+            </nav>
+          </div>
         </div>
 
         {/* ── Main content ─────────────────────────────────────────────── */}
@@ -1409,40 +1976,64 @@ export default function IntegrationsPage() {
             <div className="space-y-8">
               {/* All — grouped by category */}
               {activeFilter === 'all' && CATEGORY_ORDER.map(cat => {
-                const meta  = CATEGORY_LABELS[cat]
-                const items = INTEGRATIONS.filter(i => i.category === cat)
+                const meta      = CATEGORY_LABELS[cat]
+                const items     = allIntegrations.filter(i => i.category === cat)
                 if (items.length === 0) return null
+                const connected = items.filter(i => i.status === 'connected')
+                const primaryId   = primaryApps[cat]
+                const secondaryId = secondaryApps[cat]
                 return (
                   <section key={cat}>
-                    <div className="mb-3">
-                      <h2 className="text-[14px] font-semibold text-text-primary">{meta.label}</h2>
-                      <p className="text-[12px] text-text-tertiary mt-0.5">{meta.description}</p>
+                    <div className="mb-3 flex items-start gap-4">
+                      <div className="flex-1 min-w-0">
+                        <h2 className="text-[14px] font-semibold text-text-primary">{meta.label}</h2>
+                        <p className="text-[12px] text-text-tertiary mt-0.5">{meta.description}</p>
+                      </div>
+                      <CategoryDefaultsPicker
+                        connected={connected}
+                        primaryId={primaryId}
+                        secondaryId={secondaryId}
+                        onPrimary={id => setPrimaryApps(prev => ({ ...prev, [cat]: id }))}
+                        onSecondary={id => setSecondaryApps(prev => ({ ...prev, [cat]: id }))}
+                      />
                     </div>
-                    {renderGrid(items)}
+                    {renderGrid(items, primaryId, secondaryId)}
                   </section>
                 )
               })}
 
               {/* Connected */}
-              {activeFilter === 'connected' && renderGrid(INTEGRATIONS.filter(i => i.status === 'connected'))}
+              {activeFilter === 'connected' && renderGrid(allIntegrations.filter(i => i.status === 'connected'))}
 
               {/* Needs Attention */}
               {activeFilter === 'attention' && renderGrid(
-                INTEGRATIONS.filter(i => i.status === 'connected' && i.rotationDueDays != null)
+                allIntegrations.filter(i => i.status === 'connected' && i.rotationDueDays != null)
               )}
 
               {/* Category */}
               {CATEGORY_ORDER.includes(activeFilter as IntegrationCategory) && (() => {
-                const cat   = activeFilter as IntegrationCategory
-                const meta  = CATEGORY_LABELS[cat]
-                const items = INTEGRATIONS.filter(i => i.category === cat)
+                const cat       = activeFilter as IntegrationCategory
+                const meta      = CATEGORY_LABELS[cat]
+                const items     = allIntegrations.filter(i => i.category === cat)
+                const connected = items.filter(i => i.status === 'connected')
+                const primaryId   = primaryApps[cat]
+                const secondaryId = secondaryApps[cat]
                 return (
                   <section>
-                    <div className="mb-3">
-                      <h2 className="text-[14px] font-semibold text-text-primary">{meta.label}</h2>
-                      <p className="text-[12px] text-text-tertiary mt-0.5">{meta.description}</p>
+                    <div className="mb-3 flex items-start gap-4">
+                      <div className="flex-1 min-w-0">
+                        <h2 className="text-[14px] font-semibold text-text-primary">{meta.label}</h2>
+                        <p className="text-[12px] text-text-tertiary mt-0.5">{meta.description}</p>
+                      </div>
+                      <CategoryDefaultsPicker
+                        connected={connected}
+                        primaryId={primaryId}
+                        secondaryId={secondaryId}
+                        onPrimary={id => setPrimaryApps(prev => ({ ...prev, [cat]: id }))}
+                        onSecondary={id => setSecondaryApps(prev => ({ ...prev, [cat]: id }))}
+                      />
                     </div>
-                    {renderGrid(items)}
+                    {renderGrid(items, primaryId, secondaryId)}
                   </section>
                 )
               })()}
@@ -1452,9 +2043,39 @@ export default function IntegrationsPage() {
         </div>
       </div>
 
-      {/* Modal */}
+      {/* Integration configure modal */}
       {selected && (
-        <IntegrationModal integration={selected} onClose={() => setSelected(null)} />
+        <IntegrationModal
+          integration={selected}
+          onClose={() => setSelected(null)}
+          isPrimary={primaryApps[selected.category] === selected.id}
+          isSecondary={secondaryApps[selected.category] === selected.id}
+          onSetPrimary={() => {
+            // If this app is the current fallback, clear fallback first
+            if (secondaryApps[selected.category] === selected.id) {
+              setSecondaryApps(prev => ({ ...prev, [selected.category]: '' }))
+            }
+            setPrimaryApps(prev => ({ ...prev, [selected.category]: selected.id }))
+          }}
+          onClearPrimary={() => setPrimaryApps(prev => ({ ...prev, [selected.category]: '' }))}
+          onSetSecondary={() => {
+            // If this app is the current primary, clear primary first
+            if (primaryApps[selected.category] === selected.id) {
+              setPrimaryApps(prev => ({ ...prev, [selected.category]: '' }))
+            }
+            setSecondaryApps(prev => ({ ...prev, [selected.category]: selected.id }))
+          }}
+          onClearSecondary={() => setSecondaryApps(prev => ({ ...prev, [selected.category]: '' }))}
+        />
+      )}
+
+      {/* Browse & add apps panel */}
+      {showBrowse && (
+        <BrowseAppsPanel
+          addedIds={addedAppIds}
+          onAdd={addApp}
+          onClose={() => setShowBrowse(false)}
+        />
       )}
     </div>
     </div>

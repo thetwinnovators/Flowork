@@ -248,7 +248,7 @@ export const DEMO_EVENTS: ScheduleEvent[] = [
   {
     id: 'se1', title: 'Invoice Approval failed', category: 'automation', eventType: 'workflow_failed',
     status: 'failed', severity: 'high',
-    datetimeStart: iso(-hours(2)),
+    datetimeStart: iso(days(1)),
     summary: 'The Invoice Approval workflow failed before sending to QuickBooks.',
     source: 'Invoice Approval flow', actor: 'System',
     why: 'Portal timeout after 30s — likely a temporary outage.',
@@ -325,5 +325,67 @@ export const DEMO_EVENTS: ScheduleEvent[] = [
     datetimeStart: iso(-hours(3)),
     summary: 'W-9 form filed and stored in your document library.',
     relatedEntity: { type: 'document', id: 'dc-1' },
+  },
+
+  // ── Extra events spread across the week (with specific times) ────────────
+
+  // Monday
+  {
+    id: 'se11', title: 'Subcontractor safety briefing', category: 'automation', eventType: 'workflow_scheduled',
+    status: 'scheduled', severity: 'low',
+    datetimeStart: iso(-days(1)), time: '08:30',
+    summary: 'Weekly safety briefing with all active subcontractors on the Highway 12 site.',
+    source: 'Safety Compliance flow',
+  },
+  {
+    id: 'se12', title: 'Materials delivery — Site B', category: 'task', eventType: 'task_due',
+    status: 'scheduled', severity: 'low',
+    datetimeStart: iso(-days(1)), time: '14:00',
+    summary: 'Confirm delivery of structural steel for Building B foundation.',
+  },
+
+  // Wednesday
+  {
+    id: 'se13', title: 'Client walkthrough — Meridian Project', category: 'task', eventType: 'task_due',
+    status: 'due_soon', severity: 'medium',
+    datetimeStart: iso(days(1)), time: '10:00',
+    summary: 'On-site walkthrough with client stakeholders at the Meridian commercial development.',
+  },
+  {
+    id: 'se14', title: 'QuickBooks nightly sync', category: 'automation', eventType: 'workflow_scheduled',
+    status: 'scheduled', severity: 'low',
+    datetimeStart: iso(days(1)), time: '15:30',
+    source: 'QuickBooks Sync flow',
+  },
+
+  // Thursday
+  {
+    id: 'se15', title: 'Lien waiver collection deadline', category: 'collection', eventType: 'collection_deadline',
+    status: 'due_soon', severity: 'medium',
+    datetimeStart: iso(days(2)), time: '09:00',
+    summary: 'All subcontractors must submit lien waivers for last month\'s completed work.',
+    source: 'Lien Waiver flow',
+  },
+  {
+    id: 'se16', title: 'Payroll approval deadline', category: 'task', eventType: 'task_due',
+    status: 'due_soon', severity: 'high',
+    datetimeStart: iso(days(2)), time: '11:00',
+    summary: 'Payroll must be approved by 11am for same-day processing.',
+    source: 'Payroll Review flow',
+  },
+
+  // Friday
+  {
+    id: 'se17', title: 'Weekly safety inspection', category: 'automation', eventType: 'workflow_scheduled',
+    status: 'scheduled', severity: 'low',
+    datetimeStart: iso(days(3)), time: '08:00',
+    source: 'Safety Compliance flow',
+  },
+  {
+    id: 'se18', title: 'Final draw request submission', category: 'invoice', eventType: 'invoice_due',
+    status: 'due_soon', severity: 'medium',
+    datetimeStart: iso(days(3)), time: '16:00',
+    summary: 'Submit the final draw request to the lender for the Oak Street project.',
+    source: 'Stripe',
   },
 ]

@@ -19,6 +19,9 @@ import {
   RiCloseCircleLine,
   RiBellLine,
   RiCalendarLine,
+  RiDownloadLine,
+  RiEyeLine,
+  RiInboxLine,
 } from '@remixicon/react'
 import { SearchWithSuggest } from '@/components/ui/SearchWithSuggest'
 
@@ -228,6 +231,205 @@ function StorageCard({
   )
 }
 
+// ─── Received documents demo data ────────────────────────────────────────────
+
+const RECEIVED_DOCS = [
+  { id: 'r1', docType: 'W-9 Form',           fileName: 'w9_millers.pdf',         collectionId: 'dc-1', collectionName: 'Vendor W-9 Forms',        contact: 'Miller & Sons Plumbing', email: 'vendor@millersons.com',     date: '2026-04-08' },
+  { id: 'r2', docType: 'Signed Agreement',   fileName: 'agreement_signed.pdf',   collectionId: 'dc-2', collectionName: 'New Client Onboarding',    contact: 'Robert Kim',             email: 'robert.kim@example.com',    date: '2026-04-05' },
+  { id: 'r3', docType: 'ID Verification',    fileName: 'id_scan.jpg',            collectionId: 'dc-2', collectionName: 'New Client Onboarding',    contact: 'Robert Kim',             email: 'robert.kim@example.com',    date: '2026-04-02' },
+  { id: 'r4', docType: 'Employee List',      fileName: 'employees_q1.xlsx',      collectionId: 'dc-3', collectionName: 'Q1 Compliance Audit',      contact: 'Acme Contractor',        email: 'hr@acme.test',              date: '2026-03-20' },
+  { id: 'r5', docType: 'Safety Cert',        fileName: 'osha_cert.pdf',          collectionId: 'dc-3', collectionName: 'Q1 Compliance Audit',      contact: 'Acme Contractor',        email: 'safety@acme.test',          date: '2026-03-15' },
+  { id: 'r6', docType: 'Insurance Policy',   fileName: 'policy_2026.pdf',        collectionId: 'dc-3', collectionName: 'Q1 Compliance Audit',      contact: 'Acme Contractor',        email: 'ops@acme.test',             date: '2026-03-12' },
+  { id: 'r7', docType: 'Annual Report',      fileName: 'annual_2025.pdf',        collectionId: 'dc-3', collectionName: 'Q1 Compliance Audit',      contact: 'Acme Contractor',        email: 'ops@acme.test',             date: '2026-03-10' },
+  { id: 'r8', docType: 'Signed Lease',       fileName: 'lease_12a.pdf',          collectionId: 'dc-5', collectionName: 'Lease Documentation, 12A', contact: 'Bright Realty LLC',      email: 'finance@brightrealty.com',  date: '2026-03-05' },
+] as const
+
+type ReceivedDoc = typeof RECEIVED_DOCS[number]
+
+function docFileIcon(fileName: string) {
+  const ext = fileName.split('.').pop()?.toLowerCase() ?? ''
+  if (ext === 'pdf')  return <RiFilePdfLine  size={14} className="text-red-400  flex-shrink-0" />
+  if (ext === 'zip')  return <RiFileZipLine  size={14} className="text-amber-400 flex-shrink-0" />
+  if (['jpg','jpeg','png'].includes(ext)) return <RiFileTextLine size={14} className="text-purple-400 flex-shrink-0" />
+  return <RiFileTextLine size={14} className="text-blue-400 flex-shrink-0" />
+}
+
+const PAGE_SIZE = 20
+
+function PaginationBar({
+  page, totalPages, total, onPage,
+}: {
+  page: number; totalPages: number; total: number; onPage: (p: number) => void
+}) {
+  if (total === 0) return null
+  const start = (page - 1) * PAGE_SIZE + 1
+  const end   = Math.min(page * PAGE_SIZE, total)
+  return (
+    <div className="flex items-center justify-between py-2.5 px-1">
+      <span className="text-[12px] text-text-tertiary">
+        {start}–{end} of {total} document{total !== 1 ? 's' : ''}
+      </span>
+      <div className="flex items-center gap-1">
+        <button
+          onClick={() => onPage(page - 1)}
+          disabled={page <= 1}
+          className="px-3 py-1 rounded-lg border border-border-default text-[12px] text-text-secondary hover:bg-surface-sunken disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+        >
+          ← Prev
+        </button>
+        <span className="px-3 py-1 text-[12px] text-text-tertiary">
+          {page} / {totalPages}
+        </span>
+        <button
+          onClick={() => onPage(page + 1)}
+          disabled={page >= totalPages}
+          className="px-3 py-1 rounded-lg border border-border-default text-[12px] text-text-secondary hover:bg-surface-sunken disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+        >
+          Next →
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function ReceivedDocsTab({ allCollectionNames }: { allCollectionNames: string[] }) {
+  const [search,    setSearch]    = useState('')
+  const [colFilter, setColFilter] = useState('all')
+  const [sortBy,    setSortBy]    = useState<'newest' | 'oldest' | 'company'>('newest')
+  const [page,      setPage]      = useState(1)
+
+  const q = search.trim().toLowerCase()
+  const filtered = [...RECEIVED_DOCS].filter((d) => {
+    const matchesSearch = !q || d.fileName.toLowerCase().includes(q) || d.docType.toLowerCase().includes(q) || d.contact.toLowerCase().includes(q)
+    const matchesCol    = colFilter === 'all' || d.collectionId === colFilter
+    return matchesSearch && matchesCol
+  }).sort((a, b) => {
+    if (sortBy === 'company') return a.contact.localeCompare(b.contact)
+    if (sortBy === 'oldest')  return new Date(a.date).getTime() - new Date(b.date).getTime()
+    return new Date(b.date).getTime() - new Date(a.date).getTime() // newest
+  })
+
+  const totalPages  = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const safePage    = Math.min(page, totalPages)
+  const pageItems   = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+
+  function handleFilter(newSearch: string, newCol: string) {
+    setSearch(newSearch); setColFilter(newCol); setPage(1)
+  }
+
+  const collectionOptions = Array.from(new Map(RECEIVED_DOCS.map((d) => [d.collectionId, d.collectionName])).entries())
+
+  const cols = '2fr 1.4fr 1.4fr 90px 80px'
+
+  return (
+    <div>
+      {/* Toolbar */}
+      <div className="flex items-center gap-3 mb-4 flex-wrap">
+        <div className="relative flex-1 min-w-[180px] max-w-xs">
+          <RiInboxLine size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary pointer-events-none" />
+          <input
+            value={search}
+            onChange={(e) => handleFilter(e.target.value, colFilter)}
+            placeholder="Search by file, doc type, contact…"
+            className="w-full pl-9 pr-4 py-2 rounded-lg border border-border-default bg-surface text-[13px] text-text-primary placeholder-text-tertiary focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none transition-all"
+          />
+        </div>
+        <select
+          value={colFilter}
+          onChange={(e) => handleFilter(search, e.target.value)}
+          className="rounded-lg border border-border-default bg-surface px-3 py-2 text-[13px] text-text-primary focus:border-accent focus:ring-1 focus:ring-accent/15 outline-none cursor-pointer"
+        >
+          <option value="all">All collections</option>
+          {collectionOptions.map(([id, name]) => (
+            <option key={id} value={id}>{name}</option>
+          ))}
+        </select>
+        <select
+          value={sortBy}
+          onChange={(e) => { setSortBy(e.target.value as typeof sortBy); setPage(1) }}
+          className="rounded-lg border border-border-default bg-surface px-3 py-2 text-[13px] text-text-primary focus:border-accent focus:ring-1 focus:ring-accent/15 outline-none cursor-pointer"
+        >
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="company">Company A–Z</option>
+        </select>
+        {(search || colFilter !== 'all') && (
+          <button onClick={() => handleFilter('', 'all')}
+            className="text-[12px] text-text-tertiary hover:text-text-secondary transition-colors">
+            Clear
+          </button>
+        )}
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="py-16 text-center">
+          <RiInboxLine size={32} className="mx-auto mb-3 text-text-tertiary/40" />
+          <p className="text-[14px] font-medium text-text-secondary">No documents found</p>
+          <p className="text-[12px] text-text-tertiary mt-1">Try adjusting your search or filter.</p>
+        </div>
+      ) : (
+        <>
+          {/* Top pagination */}
+          <PaginationBar page={safePage} totalPages={totalPages} total={filtered.length} onPage={setPage} />
+
+          <div className="bg-surface rounded-xl border border-border-default overflow-hidden shadow-sm">
+            {/* Header */}
+            <div className="px-5 h-10 border-b border-border-subtle bg-surface-sunken grid items-center gap-4"
+                 style={{ gridTemplateColumns: cols }}>
+              <span className="text-[11px] font-medium text-text-tertiary uppercase tracking-wide">Document</span>
+              <span className="text-[11px] font-medium text-text-tertiary uppercase tracking-wide">Collection</span>
+              <span className="text-[11px] font-medium text-text-tertiary uppercase tracking-wide">From</span>
+              <span className="text-[11px] font-medium text-text-tertiary uppercase tracking-wide pl-2">Received</span>
+              <span className="text-[11px] font-medium text-text-tertiary uppercase tracking-wide">Actions</span>
+            </div>
+
+            {/* Rows */}
+            <div className="divide-y divide-border-subtle">
+              {pageItems.map((doc) => (
+                <div key={doc.id} className="group px-5 py-3 grid items-center gap-4 hover:bg-teal-50 transition-colors"
+                     style={{ gridTemplateColumns: cols }}>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    {docFileIcon(doc.fileName)}
+                    <div className="min-w-0">
+                      <p className="text-[13px] font-medium text-text-primary truncate">{doc.fileName}</p>
+                      <p className="text-[11px] text-text-tertiary truncate">{doc.docType}</p>
+                    </div>
+                  </div>
+                  <Link href={`/docs/collections/${doc.collectionId}`}
+                    onClick={(e) => e.stopPropagation()}
+                    className="text-[12px] text-accent hover:underline truncate">
+                    {doc.collectionName}
+                  </Link>
+                  <div className="min-w-0">
+                    <p className="text-[12px] text-text-primary truncate">{doc.contact}</p>
+                    <p className="text-[11px] text-text-tertiary truncate">{doc.email}</p>
+                  </div>
+                  <p className="text-[12px] text-text-secondary pl-2">
+                    {new Date(doc.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <button onClick={() => {}} title="View"
+                      className="inline-flex items-center gap-1 text-[11px] text-text-secondary hover:text-text-primary transition-colors">
+                      <RiEyeLine size={13} />
+                    </button>
+                    <button onClick={() => {}} title="Download"
+                      className="inline-flex items-center gap-1 text-[11px] text-accent hover:underline transition-colors">
+                      <RiDownloadLine size={13} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Bottom pagination */}
+          <PaginationBar page={safePage} totalPages={totalPages} total={filtered.length} onPage={setPage} />
+        </>
+      )}
+    </div>
+  )
+}
+
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 export type ColRow = {
@@ -381,6 +583,7 @@ export function CollectionsClient({
   const { markSeen } = useDocsUnread()
   const router = useRouter()
 
+  const [activeTab, setActiveTab]     = useState<'collections' | 'received'>('collections')
   const [search, setSearch]           = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [sortBy, setSortBy]           = useState<'newest' | 'deadline' | 'progress' | 'business'>('newest')
@@ -442,12 +645,49 @@ export function CollectionsClient({
 
   const isFiltering = search.trim() !== '' || statusFilter !== 'all'
 
+  const totalReceived = RECEIVED_DOCS.length
+
   return (
     <div>
-      {/* Document Categories section */}
-      <div className="mb-6">
-        <h2 className="text-[14px] font-semibold text-text-primary tracking-tight mb-4">Document Categories</h2>
+      {/* Tab switcher */}
+      <div className="flex items-center gap-1 border-b border-border-subtle mb-6">
+        <button
+          onClick={() => setActiveTab('collections')}
+          className={[
+            'px-4 py-2.5 text-[13px] font-medium transition-colors border-b-2 -mb-px',
+            activeTab === 'collections'
+              ? 'border-accent text-accent'
+              : 'border-transparent text-text-secondary hover:text-text-primary',
+          ].join(' ')}
+        >
+          Collections
+          <span className={`ml-1.5 text-[11px] px-1.5 py-0.5 rounded-full font-semibold ${activeTab === 'collections' ? 'bg-accent/10 text-accent' : 'bg-surface-sunken text-text-tertiary'}`}>
+            {collections.length}
+          </span>
+        </button>
+        <button
+          onClick={() => setActiveTab('received')}
+          className={[
+            'px-4 py-2.5 text-[13px] font-medium transition-colors border-b-2 -mb-px',
+            activeTab === 'received'
+              ? 'border-accent text-accent'
+              : 'border-transparent text-text-secondary hover:text-text-primary',
+          ].join(' ')}
+        >
+          Received Documents
+          <span className={`ml-1.5 text-[11px] px-1.5 py-0.5 rounded-full font-semibold ${activeTab === 'received' ? 'bg-accent/10 text-accent' : 'bg-surface-sunken text-text-tertiary'}`}>
+            {totalReceived}
+          </span>
+        </button>
       </div>
+
+      {/* Received Documents tab */}
+      {activeTab === 'received' && (
+        <ReceivedDocsTab allCollectionNames={collections.map((c) => c.name)} />
+      )}
+
+      {/* Collections tab */}
+      {activeTab === 'collections' && <>
 
       {/* Toolbar */}
       <div className="flex items-center gap-3 mb-6 flex-wrap">
@@ -656,8 +896,10 @@ export function CollectionsClient({
           </div>
       )}
 
+      </>}
+
       {/* External Storage section */}
-      {(gdriveConnected || docusignConnected) && (
+      {activeTab === 'collections' && (gdriveConnected || docusignConnected) && (
         <div className="mt-16">
           <h2 className="text-[14px] font-semibold text-text-primary tracking-tight mb-3">External Storage</h2>
           <div className={`grid gap-4 ${gdriveConnected && docusignConnected ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1 max-w-lg'}`}>

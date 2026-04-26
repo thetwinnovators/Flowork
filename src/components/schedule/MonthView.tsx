@@ -15,13 +15,13 @@ interface MonthViewProps {
   onNextMonth:   () => void
   onToday:       () => void
   compact?:      boolean         // true = right-rail mini variant
+  highlightWeek?: boolean        // true = shade the entire selected week row
 }
 
 const DAYS   = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
 const MONTHS = ['January','February','March','April','May','June',
                 'July','August','September','October','November','December']
 
-// Fix 3: DOT_COLOR at module scope — no deps on props/state
 const DOT_COLOR: Record<EventSeverity, string> = {
   critical: 'bg-red-500',
   high:     'bg-orange-400',
@@ -29,7 +29,6 @@ const DOT_COLOR: Record<EventSeverity, string> = {
   low:      'bg-[var(--accent)]',
 }
 
-// Fix 4: explicit 'low' check instead of length-based fallback
 function severityForDay(events: ScheduleEvent[]): EventSeverity | null {
   if (events.some(e => e.severity === 'critical')) return 'critical'
   if (events.some(e => e.severity === 'high'))     return 'high'
@@ -38,14 +37,13 @@ function severityForDay(events: ScheduleEvent[]): EventSeverity | null {
   return null
 }
 
-// Fix 2: module-scope pad helper used for timezone-safe date strings
 const pad = (n: number) => String(n).padStart(2, '0')
 
 export function MonthView({
   year, month, selectedDate, events,
-  onDayClick, onPrevMonth, onNextMonth, onToday, compact = false,
+  onDayClick, onPrevMonth, onNextMonth, onToday,
+  compact = false, highlightWeek = false,
 }: MonthViewProps) {
-  // Fix 2: local-date construction avoids UTC/timezone mismatch
   const today    = new Date()
   const todayStr = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`
   const selStr   = `${selectedDate.getFullYear()}-${pad(selectedDate.getMonth() + 1)}-${pad(selectedDate.getDate())}`
@@ -64,6 +62,36 @@ export function MonthView({
   const startPad  = firstDow === 0 ? 6 : firstDow - 1         // Monday-start grid
   const daysInMon = new Date(year, month + 1, 0).getDate()
 
+  // Selected week boundaries (Mon–Sun) for week-highlight mode
+  const selWeekStart = useMemo(() => {
+    const d   = new Date(selectedDate)
+    const dow = d.getDay()
+    d.setDate(d.getDate() - (dow === 0 ? 6 : dow - 1))
+    d.setHours(0, 0, 0, 0)
+    return d
+  }, [selectedDate])
+
+  const selWeekEnd = useMemo(() => {
+    const d = new Date(selWeekStart)
+    d.setDate(d.getDate() + 6)
+    d.setHours(23, 59, 59, 999)
+    return d
+  }, [selWeekStart])
+
+  // Build week rows: numWeeks arrays of 7 (null = pad slot, number = day)
+  const numWeeks = Math.ceil((startPad + daysInMon) / 7)
+  const weekRows = useMemo(() =>
+    Array.from({ length: numWeeks }, (_, w) =>
+      Array.from({ length: 7 }, (_, d) => {
+        const idx = w * 7 + d
+        if (idx < startPad) return null
+        const day = idx - startPad + 1
+        return day <= daysInMon ? day : null
+      })
+    ),
+    [numWeeks, startPad, daysInMon],
+  )
+
   const cellH = compact ? 'h-8' : 'h-14'
 
   return (
@@ -73,7 +101,6 @@ export function MonthView({
         <button onClick={onPrevMonth} className="w-6 h-6 flex items-center justify-center rounded hover:bg-surface-sunken transition-colors text-text-tertiary hover:text-text-primary">
           <RiArrowLeftSLine size={14} />
         </button>
-        {/* Fix 1: full month name — was MONTHS[month].slice(0, 3) */}
         <button onClick={onToday} className="text-[12px] font-semibold text-text-primary hover:text-[var(--accent)] transition-colors">
           {MONTHS[month]} {year}
         </button>
@@ -91,57 +118,79 @@ export function MonthView({
         ))}
       </div>
 
-      {/* Day cells */}
-      <div className="grid grid-cols-7">
-        {/* Leading empty cells */}
-        {Array.from({ length: startPad }).map((_, i) => (
-          <div key={`pad-${i}`} className={`${cellH} border-b border-r border-border-subtle/40 bg-surface-sunken/30`} />
-        ))}
+      {/* Week rows */}
+      {weekRows.map((week, wIdx) => {
+        // Is any day in this row inside the selected week?
+        const isSelectedWeekRow = highlightWeek && week.some(day => {
+          if (!day) return false
+          const d = new Date(year, month, day, 12)
+          return d >= selWeekStart && d <= selWeekEnd
+        })
 
-        {Array.from({ length: daysInMon }).map((_, i) => {
-          const day     = i + 1
-          const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
-          const dayEvs  = byDate[dateStr] ?? []
-          const sev     = severityForDay(dayEvs)
-          const isToday = dateStr === todayStr
-          const isSel   = dateStr === selStr
-          const colIdx  = (startPad + i) % 7
-          const isLastCol = colIdx === 6
+        return (
+          <div
+            key={wIdx}
+            // 'group' enables row-level hover for non-selected weeks in week mode
+            className={`grid grid-cols-7 ${highlightWeek && !isSelectedWeekRow ? 'group' : ''}`}
+          >
+            {week.map((day, dIdx) => {
+              const isLastCol = dIdx === 6
 
-          return (
-            <div
-              key={day}
-              onClick={() => onDayClick(new Date(dateStr + 'T12:00:00'))}
-              className={[
-                `${cellH} border-b border-r border-border-subtle/40 cursor-pointer transition-colors`,
-                'flex flex-col items-center pt-1 gap-0.5 relative',
-                isLastCol ? 'border-r-0' : '',
-                isToday   ? 'ring-2 ring-inset ring-[var(--accent)]'     : '',
-                isSel && !isToday ? 'bg-[var(--accent-light)]'           : '',
-                !isToday && !isSel ? 'hover:bg-teal-50'                  : '',
-              ].join(' ')}
-            >
-              <span className={[
-                'flex items-center justify-center rounded-full text-[11px] font-medium',
-                compact ? 'w-5 h-5' : 'w-6 h-6',
-                isToday ? 'bg-[var(--accent)] text-white' : isSel ? 'text-[var(--accent)] font-bold' : 'text-text-secondary',
-              ].join(' ')}>
-                {day}
-              </span>
+              if (!day) {
+                return (
+                  <div
+                    key={`pad-${wIdx}-${dIdx}`}
+                    className={`${cellH} border-b border-r border-border-subtle/40 bg-surface-sunken/30 ${isLastCol ? 'border-r-0' : ''}`}
+                  />
+                )
+              }
 
-              {/* Severity dot */}
-              {sev && (
-                <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${DOT_COLOR[sev]}`} />
-              )}
+              const dateStr = `${year}-${pad(month + 1)}-${pad(day)}`
+              const dayEvs  = byDate[dateStr] ?? []
+              const sev     = severityForDay(dayEvs)
+              const isToday = dateStr === todayStr
+              const isSel   = dateStr === selStr
 
-              {/* Critical/high corner indicator */}
-              {(sev === 'critical' || sev === 'high') && (
-                <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-red-500" />
-              )}
-            </div>
-          )
-        })}
-      </div>
+              return (
+                <div
+                  key={day}
+                  onClick={() => onDayClick(new Date(dateStr + 'T12:00:00'))}
+                  className={[
+                    `${cellH} border-b border-r border-border-subtle/40 cursor-pointer transition-colors`,
+                    'flex flex-col items-center pt-1 gap-0.5 relative',
+                    isLastCol ? 'border-r-0' : '',
+                    isToday ? 'ring-2 ring-inset ring-[var(--accent)]' : '',
+                    // Week-row highlight (week view)
+                    isSelectedWeekRow && !isToday ? 'bg-[var(--accent-light)]' : '',
+                    // Single-day highlight (non-week mode)
+                    !isSelectedWeekRow && isSel && !isToday ? 'bg-[var(--accent-light)]' : '',
+                    // Hover: row-level in week mode, cell-level otherwise
+                    !isToday && !isSelectedWeekRow
+                      ? (highlightWeek ? 'group-hover:bg-teal-50' : 'hover:bg-teal-50')
+                      : '',
+                  ].join(' ')}
+                >
+                  <span className={[
+                    'flex items-center justify-center rounded-full text-[11px] font-medium',
+                    compact ? 'w-5 h-5' : 'w-6 h-6',
+                    isToday
+                      ? 'bg-[var(--accent)] text-white'
+                      : isSel || isSelectedWeekRow
+                        ? 'text-[var(--accent)] font-bold'
+                        : 'text-text-secondary',
+                  ].join(' ')}>
+                    {day}
+                  </span>
+
+                  {sev && (
+                    <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${DOT_COLOR[sev]}`} />
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        )
+      })}
     </div>
   )
 }

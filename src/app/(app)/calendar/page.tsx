@@ -11,7 +11,6 @@ import {
   type FilterState, type ScheduleEvent,
 } from '@/components/schedule/scheduleData'
 import { MonthView } from '@/components/schedule/MonthView'
-import { SummaryStrip } from '@/components/schedule/SummaryStrip'
 import { FilterBar } from '@/components/schedule/FilterBar'
 import { EventModal } from '@/components/schedule/EventModal'
 import { AgendaView } from '@/components/schedule/AgendaView'
@@ -119,10 +118,10 @@ export default function CalendarPage() {
       <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto">
 
         {/* ── Header ───────────────────────────────────────────────────────── */}
-        <div className="flex items-center justify-between gap-3 mb-5 flex-wrap">
+        <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
           <div className="flex-1 min-w-0">
             {searchOpen ? (
-              <div className="flex items-center gap-2 h-10">
+              <div className="flex items-center gap-2 h-9">
                 <RiSearchLine size={15} className="text-text-tertiary flex-shrink-0" />
                 <input
                   autoFocus
@@ -149,59 +148,15 @@ export default function CalendarPage() {
             )}
           </div>
 
+          {/* Search + New automation only — nav controls move to the content row */}
           <div className="flex items-center gap-2 flex-shrink-0">
-            {/* Date nav */}
-            <div className="flex items-center border border-border-default rounded-lg bg-surface overflow-hidden">
-              <button
-                onClick={() => moveBy(-1)}
-                aria-label="Previous period"
-                className="w-8 h-8 flex items-center justify-center text-text-tertiary hover:text-text-primary hover:bg-surface-sunken transition-colors"
-              >
-                <RiArrowLeftSLine size={15} />
-              </button>
-              <button
-                onClick={goToToday}
-                className="px-2 h-8 text-[11px] font-medium text-text-secondary hover:text-text-primary hover:bg-surface-sunken transition-colors border-x border-border-default"
-              >
-                Today
-              </button>
-              <button
-                onClick={() => moveBy(1)}
-                aria-label="Next period"
-                className="w-8 h-8 flex items-center justify-center text-text-tertiary hover:text-text-primary hover:bg-surface-sunken transition-colors"
-              >
-                <RiArrowRightSLine size={15} />
-              </button>
-            </div>
-
-            {/* View switcher */}
-            <div className="flex border border-border-default rounded-lg bg-surface overflow-hidden">
-              {(['agenda', 'week', 'month'] as ActiveView[]).map(v => (
-                <button
-                  key={v}
-                  onClick={() => setActiveView(v)}
-                  aria-pressed={activeView === v}
-                  className={`px-3 h-8 text-[11px] font-medium capitalize transition-colors ${
-                    activeView === v
-                      ? 'bg-[var(--accent)] text-white'
-                      : 'text-text-secondary hover:bg-surface-sunken'
-                  }`}
-                >
-                  {v}
-                </button>
-              ))}
-            </div>
-
-            {/* Search */}
             <button
               onClick={openSearch}
               aria-label="Search"
-              className="w-8 h-8 flex items-center justify-center rounded-lg border border-border-default bg-surface text-text-tertiary hover:text-text-primary hover:bg-surface-sunken transition-colors"
+              className="w-8 h-8 flex items-center justify-center rounded-lg text-[#677174] hover:text-[#0D1112] hover:bg-white/60 transition-colors"
             >
-              <RiSearchLine size={14} />
+              <RiSearchLine size={15} />
             </button>
-
-            {/* New automation */}
             <Link
               href="/flows/new"
               className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[linear-gradient(135deg,#F97316,#EC4899,#3B82F6)] text-[12px] font-medium text-white hover:brightness-110 transition-all"
@@ -215,18 +170,13 @@ export default function CalendarPage() {
         {/* ── Two-column layout ────────────────────────────────────────────── */}
         <div className="grid grid-cols-1 xl:grid-cols-[1fr_280px] gap-5 items-start">
 
-          {/* Left: SummaryStrip + FilterBar + active view */}
+          {/* Left: controls row + SummaryStrip + active view */}
           <div className="space-y-4">
-            {/* SummaryStrip */}
-            <SummaryStrip
-              events={visibleEvents}
-              onChipClick={(partial) => setActiveFilters(prev => ({ ...prev, ...partial }))}
-            />
-
-            {/* FilterBar */}
+            {/* Filter pills — full width */}
             <FilterBar
               filters={activeFilters}
               onChange={setActiveFilters}
+              events={allEvents}
             />
 
             {/* Active view */}
@@ -266,6 +216,55 @@ export default function CalendarPage() {
 
           {/* Right rail */}
           <div className="hidden xl:block space-y-4">
+            {/* Date nav + view switcher — sits directly above the mini calendar */}
+            <div className="flex items-center gap-0.5 bg-white rounded-xl border border-[#D9D4CE] p-1 shadow-sm">
+              {/* ← prev */}
+              <button
+                onClick={() => moveBy(-1)}
+                aria-label="Previous period"
+                className="w-7 h-7 flex items-center justify-center rounded-lg text-[#8B9193] hover:bg-[#F6F3EF] hover:text-[#0D1112] transition-colors"
+              >
+                <RiArrowLeftSLine size={13} />
+              </button>
+
+              {/* Today */}
+              <button
+                onClick={goToToday}
+                className="px-2.5 h-7 rounded-lg text-[11px] font-semibold text-[#677174] hover:bg-[#F6F3EF] hover:text-[#0D1112] transition-colors tracking-wide"
+              >
+                Today
+              </button>
+
+              {/* → next */}
+              <button
+                onClick={() => moveBy(1)}
+                aria-label="Next period"
+                className="w-7 h-7 flex items-center justify-center rounded-lg text-[#8B9193] hover:bg-[#F6F3EF] hover:text-[#0D1112] transition-colors"
+              >
+                <RiArrowRightSLine size={13} />
+              </button>
+
+              {/* Divider */}
+              <div className="w-px h-4 bg-[#E2DDD8] mx-1 flex-shrink-0" />
+
+              {/* View tabs */}
+              {(['agenda', 'week', 'month'] as ActiveView[]).map(v => (
+                <button
+                  key={v}
+                  onClick={() => setActiveView(v)}
+                  aria-pressed={activeView === v}
+                  className={[
+                    'px-3 h-7 rounded-lg text-[11px] font-semibold capitalize transition-all',
+                    activeView === v
+                      ? 'bg-[#177F86] text-white shadow-sm'
+                      : 'text-[#8B9193] hover:bg-[#F6F3EF] hover:text-[#0D1112]',
+                  ].join(' ')}
+                >
+                  {v}
+                </button>
+              ))}
+            </div>
+
             <MonthView
               year={calYear}
               month={calMonth}
@@ -276,11 +275,14 @@ export default function CalendarPage() {
               onNextMonth={nextMonth}
               onToday={goToToday}
               compact
+              highlightWeek={activeView === 'week'}
             />
-            <RightRail
-              events={visibleEvents}
-              onOpenEvent={setOpenEventId}
-            />
+            {activeView !== 'agenda' && (
+              <RightRail
+                events={visibleEvents}
+                onOpenEvent={setOpenEventId}
+              />
+            )}
           </div>
 
         </div>

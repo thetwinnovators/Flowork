@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect, useCallback } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useActivityUnread } from '@/lib/activity/useActivityUnread'
 import { SearchWithSuggest } from '@/components/ui/SearchWithSuggest'
 import { FlowsClient, type FlowItem } from './FlowsClient'
@@ -29,15 +29,125 @@ import {
   type IntelligenceSuggestion,
 } from '@/lib/intelligence/suggestions'
 
+// ─── Demo suggestions (shown when no real DB suggestions exist) ───────────────
+
+const now = new Date().toISOString()
+const DEMO_SUGGESTIONS: IntelligenceSuggestion[] = [
+  {
+    id: 'demo-1',
+    tenantId: 'demo',
+    type: 'pattern_observed',
+    title: 'Invoice reminders sent manually 8 times this month',
+    description: "You've manually sent payment reminders for overdue invoices 8 times in the last 30 days. Flowerk can handle this automatically.",
+    explanation: 'Observed from 8 manual reminder events in March–April across 6 different clients.',
+    suggestedAction: 'Enable the "Payment Reminder Sequence" flow',
+    confidence: 0.91,
+    riskLevel: 'low',
+    status: 'pending',
+    flowId: null,
+    relatedEntity: 'invoice-reminders',
+    sourceEventIds: [],
+    snoozedUntil: null,
+    expiresAt: null,
+    createdAt: now,
+    updatedAt: now,
+  },
+  {
+    id: 'demo-2',
+    tenantId: 'demo',
+    type: 'action_ready',
+    title: 'Miller & Sons Plumbing invoice is 14 days overdue',
+    description: 'Invoice #1038 for $4,200 has been overdue since Apr 8. No reminder has been sent yet.',
+    explanation: 'The invoice status changed to overdue 14 days ago with no follow-up action detected.',
+    suggestedAction: 'Send a payment reminder now',
+    confidence: 0.88,
+    riskLevel: 'medium',
+    status: 'pending',
+    flowId: null,
+    relatedEntity: 'invoice-1038',
+    sourceEventIds: [],
+    snoozedUntil: null,
+    expiresAt: null,
+    createdAt: now,
+    updatedAt: now,
+  },
+  {
+    id: 'demo-3',
+    tenantId: 'demo',
+    type: 'permission_request',
+    title: 'Allow Flowerk to send deadline reminders for open collections',
+    description: 'Based on your patterns, Flowerk can automatically remind contacts before document collection deadlines.',
+    explanation: "You've manually followed up with 5 contacts in the last 3 weeks before their collection deadlines.",
+    suggestedAction: 'Grant permission to send deadline reminders',
+    confidence: 0.79,
+    riskLevel: 'low',
+    status: 'pending',
+    flowId: null,
+    relatedEntity: 'collection-reminders',
+    sourceEventIds: [],
+    snoozedUntil: null,
+    expiresAt: null,
+    createdAt: now,
+    updatedAt: now,
+  },
+]
+
+// ─── Agent avatars ─────────────────────────────────────────────────────────────
+const AGENT_AVATARS = [
+  '/agents/female1.PNG', '/agents/female2.PNG', '/agents/female3.PNG',
+  '/agents/female4.PNG', '/agents/female5.PNG',
+  '/agents/male1.PNG',   '/agents/male2.PNG',   '/agents/male3.PNG',
+  '/agents/male4.PNG',   '/agents/male5.PNG',   '/agents/male6.PNG',
+]
+
+function pickAvatar(id: string): string {
+  let h = 0
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) & 0x7fffffff
+  return AGENT_AVATARS[h % AGENT_AVATARS.length]
+}
+
 // ─── System Requests Section ───────────────────────────────────────────────
 
 type SuggestionFilter = 'pending' | 'approved' | 'dismissed' | 'all'
+type PermissionScope  = 'ask_every_time' | 'allow_for_workflow' | 'allow_for_tool' | 'auto_low_ask_high'
 
 const SUGGESTION_FILTER_TABS: { key: SuggestionFilter; label: string }[] = [
   { key: 'all',       label: 'All'       },
   { key: 'pending',   label: 'Pending'   },
   { key: 'approved',  label: 'Approved'  },
   { key: 'dismissed', label: 'Dismissed' },
+]
+
+const PERMISSION_OPTIONS: {
+  key: PermissionScope
+  label: string
+  description: string
+  colorClass: string
+}[] = [
+  {
+    key: 'ask_every_time',
+    label: 'Ask every time',
+    description: 'Approve just this instance. Flowerk will always ask before acting again.',
+    colorClass: 'text-text-secondary',
+  },
+  {
+    key: 'allow_for_workflow',
+    label: 'Allow for this workflow',
+    description: 'Automatically approve future actions triggered by this specific workflow.',
+    colorClass: 'text-accent',
+  },
+  {
+    key: 'allow_for_tool',
+    label: 'Allow for this tool in this workspace',
+    description: 'Trust this tool for all actions across every workflow in your workspace.',
+    colorClass: 'text-purple-500',
+  },
+  {
+    key: 'auto_low_ask_high',
+    label: 'Always ask for high-impact actions',
+    description: 'Auto-approve low-risk requests; always prompt before medium or high-risk actions.',
+    colorClass: 'text-amber-500',
+  },
 ]
 
 function suggestionTypeIcon(type: IntelligenceSuggestion['type']) {
@@ -67,6 +177,7 @@ function SystemRequestsSection({
 }) {
   const [isCollapsed, setIsCollapsed] = useState(false)
   const [dismissMenuId, setDismissMenuId] = useState<string | null>(null)
+  const [permissionPickerId, setPermissionPickerId] = useState<string | null>(null)
 
   const pendingCount = suggestions.filter(
     (s) => s.status === 'pending' || s.status === 'snoozed'
@@ -82,48 +193,35 @@ function SystemRequestsSection({
   if (suggestions.length === 0) return null
 
   return (
-    <div id="system-requests" className="mb-5 rounded-xl border border-border-default bg-surface overflow-hidden">
-      {/* Section header */}
+    <div id="system-requests" className="rounded-xl border border-border-default bg-surface overflow-hidden">
+      {/* Filter header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-border-default">
-        <div className="flex items-center gap-2">
-          <RiRobot2Line size={14} className="text-text-tertiary" />
-          <span className="text-[13px] font-semibold text-text-primary">System Requests</span>
-          {pendingCount > 0 && (
-            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-accent text-white text-[10px] font-bold leading-none">
-              {pendingCount}
-            </span>
-          )}
+        <div className="flex items-center gap-0.5">
+          {SUGGESTION_FILTER_TABS.map((tab) => (
+            <button
+              key={tab.key}
+              onClick={() => onFilterChange(tab.key)}
+              className={[
+                'px-3 py-1 rounded-lg text-[12px] font-medium transition-colors',
+                filter === tab.key
+                  ? 'bg-accent/10 text-accent'
+                  : 'text-text-tertiary hover:text-text-secondary hover:bg-surface-sunken',
+              ].join(' ')}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
-        <div className="flex items-center gap-3">
-          {/* Filter tabs */}
-          <div className="flex items-center gap-0.5">
-            {SUGGESTION_FILTER_TABS.map((tab) => (
-              <button
-                key={tab.key}
-                onClick={() => onFilterChange(tab.key)}
-                className={[
-                  'px-3 py-1 rounded-lg text-[12px] font-medium transition-colors',
-                  filter === tab.key
-                    ? 'bg-accent/10 text-accent'
-                    : 'text-text-tertiary hover:text-text-secondary hover:bg-surface-sunken',
-                ].join(' ')}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-          {/* Collapse toggle */}
-          <button
-            onClick={() => setIsCollapsed((p) => !p)}
-            className="text-text-tertiary hover:text-text-secondary transition-colors"
-            aria-label={isCollapsed ? 'Expand' : 'Collapse'}
-          >
-            <RiArrowRightSLine
-              size={16}
-              className={['transition-transform duration-200', isCollapsed ? '' : 'rotate-90'].join(' ')}
-            />
-          </button>
-        </div>
+        <button
+          onClick={() => setIsCollapsed((p) => !p)}
+          className="text-text-tertiary hover:text-text-secondary transition-colors"
+          aria-label={isCollapsed ? 'Expand' : 'Collapse'}
+        >
+          <RiArrowRightSLine
+            size={16}
+            className={['transition-transform duration-200', isCollapsed ? '' : 'rotate-90'].join(' ')}
+          />
+        </button>
       </div>
 
       {/* Card list */}
@@ -139,13 +237,17 @@ function SystemRequestsSection({
 
               return (
                 <div key={suggestion.id} className={['px-4 py-3 flex items-start gap-3', isActed ? 'opacity-60' : ''].join(' ')}>
-                  {/* Type icon */}
-                  {suggestionTypeIcon(suggestion.type)}
+                  {/* Agent avatar */}
+                  <img
+                    src={pickAvatar(suggestion.id)}
+                    alt=""
+                    className="w-10 h-10 rounded-full object-cover flex-shrink-0 mt-0.5"
+                  />
 
                   {/* Content */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2 mb-0.5">
-                      <p className="text-[13px] font-semibold text-text-primary leading-snug">{suggestion.title}</p>
+                      <p className="text-[16px] font-semibold text-text-primary leading-snug">{suggestion.title}</p>
                       {/* Confidence bar */}
                       <div className="flex items-center gap-1.5 flex-shrink-0">
                         <div className="w-16 h-1 rounded-full bg-border-default overflow-hidden">
@@ -164,42 +266,81 @@ function SystemRequestsSection({
 
                     {/* Actions */}
                     {!isActed && (
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => onApprove(suggestion.id)}
-                          className="text-[12px] font-semibold text-accent hover:underline"
-                        >
-                          {getWorkspaceApproveLabel(suggestion.type)}
-                        </button>
-
-                        {/* Dismiss with dropdown */}
-                        <div className="relative">
+                      permissionPickerId === suggestion.id ? (
+                        /* ── Permission scope picker ─────────────────────── */
+                        <div className="mt-2 rounded-xl border border-border-subtle bg-white p-1.5 space-y-0.5">
+                          <p className="text-[11px] font-semibold text-text-tertiary px-2.5 py-1">
+                            How should Flowerk handle this?
+                          </p>
+                          {PERMISSION_OPTIONS.map((opt) => (
+                            <button
+                              key={opt.key}
+                              onClick={() => { onApprove(suggestion.id); setPermissionPickerId(null) }}
+                              className="w-full text-left flex items-start gap-2.5 px-2.5 py-2 rounded-lg border border-transparent hover:bg-accent/5 hover:border-accent/20 transition-all group"
+                            >
+                              <span className={['flex-shrink-0 mt-[3px] group-hover:text-accent transition-colors', opt.colorClass].join(' ')}>
+                                {opt.key === 'ask_every_time'     && <RiCheckLine     size={13} />}
+                                {opt.key === 'allow_for_workflow'  && <RiFlashlightLine size={13} />}
+                                {opt.key === 'allow_for_tool'      && <RiPlugLine       size={13} />}
+                                {opt.key === 'auto_low_ask_high'   && <RiShieldLine     size={13} />}
+                              </span>
+                              <div className="min-w-0">
+                                <p className="text-[14px] font-semibold text-text-primary group-hover:text-accent leading-snug transition-colors">
+                                  {opt.label}
+                                </p>
+                                <p className="text-[11px] text-text-tertiary leading-snug mt-0.5">
+                                  {opt.description}
+                                </p>
+                              </div>
+                            </button>
+                          ))}
                           <button
-                            onClick={() =>
-                              setDismissMenuId((prev) => (prev === suggestion.id ? null : suggestion.id))
-                            }
-                            className="text-[12px] text-text-tertiary hover:text-text-secondary px-2 py-0.5 rounded transition-colors"
+                            onClick={() => setPermissionPickerId(null)}
+                            className="w-full text-center text-[11px] text-text-tertiary hover:text-text-secondary py-1.5 transition-colors"
                           >
-                            <RiCloseLine size={14} />
+                            Cancel
                           </button>
-                          {dismissMenuId === suggestion.id && (
-                            <div className="absolute left-0 top-6 z-10 w-44 rounded-lg border border-border-default bg-surface shadow-md overflow-hidden">
-                              <button
-                                onClick={() => { onDismiss(suggestion.id, false); setDismissMenuId(null) }}
-                                className="w-full text-left px-3 py-2 text-[12px] text-text-secondary hover:bg-surface-sunken transition-colors"
-                              >
-                                Dismiss for a week
-                              </button>
-                              <button
-                                onClick={() => { onDismiss(suggestion.id, true); setDismissMenuId(null) }}
-                                className="w-full text-left px-3 py-2 text-[12px] text-red-600 hover:bg-red-50 transition-colors"
-                              >
-                                Dismiss permanently
-                              </button>
-                            </div>
-                          )}
                         </div>
-                      </div>
+                      ) : (
+                        /* ── Normal action row ──────────────────────────── */
+                        <div className="flex items-center gap-3">
+                          <button
+                            onClick={() => { setPermissionPickerId(suggestion.id); setDismissMenuId(null) }}
+                            className="text-[12px] font-semibold text-accent hover:underline"
+                          >
+                            {getWorkspaceApproveLabel(suggestion.type)}
+                          </button>
+
+                          {/* Not now — contextual dismiss trigger */}
+                          <div className="relative">
+                            <button
+                              onClick={() => {
+                                setDismissMenuId((prev) => (prev === suggestion.id ? null : suggestion.id))
+                                setPermissionPickerId(null)
+                              }}
+                              className="text-[12px] text-text-tertiary hover:text-text-secondary transition-colors"
+                            >
+                              Not now
+                            </button>
+                            {dismissMenuId === suggestion.id && (
+                              <div className="absolute left-0 top-6 z-10 w-48 rounded-lg border border-border-default bg-surface shadow-md overflow-hidden">
+                                <button
+                                  onClick={() => { onDismiss(suggestion.id, false); setDismissMenuId(null) }}
+                                  className="w-full text-left px-3 py-2 text-[12px] text-text-secondary hover:bg-surface-sunken transition-colors"
+                                >
+                                  Remind me in a week
+                                </button>
+                                <button
+                                  onClick={() => { onDismiss(suggestion.id, true); setDismissMenuId(null) }}
+                                  className="w-full text-left px-3 py-2 text-[12px] text-red-600 hover:bg-red-50 transition-colors"
+                                >
+                                  Don&apos;t show this again
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )
                     )}
 
                     {/* Status badge for acted-on suggestions */}
@@ -373,8 +514,12 @@ export function WorkspacesClient({
   flows: FlowItem[]
   isDemo: boolean
 }) {
-  // Layout state
-  const [activeTab,  setActiveTab]  = useState<'current' | 'recent'>('current')
+  // Layout state — honour ?tab= query param from Intelligence widget deep-links
+  const searchParams = useSearchParams()
+  const tabParam = searchParams.get('tab') as 'current' | 'recent' | 'requests' | null
+  const [activeTab,  setActiveTab]  = useState<'current' | 'recent' | 'requests'>(
+    tabParam === 'recent' || tabParam === 'requests' ? tabParam : 'current'
+  )
   const [activeDept, setActiveDept] = useState<Department>('all')
 
   // Activity tab state
@@ -394,8 +539,8 @@ export function WorkspacesClient({
 
   useEffect(() => {
     fetchSuggestions('all', 100)
-      .then(({ suggestions: data }) => setSuggestions(data))
-      .catch(console.error)
+      .then(({ suggestions: data }) => setSuggestions(data.length > 0 ? data : DEMO_SUGGESTIONS))
+      .catch(() => setSuggestions(DEMO_SUGGESTIONS))
   }, [])
 
   const handleSuggestionApprove = useCallback(async (id: string) => {
@@ -508,26 +653,17 @@ export function WorkspacesClient({
               href="/templates"
               className="inline-flex items-center gap-2 rounded-lg shadow-sm bg-surface px-4 py-2 text-sm font-medium text-text-secondary hover:bg-surface-sunken transition-colors"
             >
-              Browse Templates
+              Browse Automation Templates
             </Link>
             <Link
               href="/flows/new"
               className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-orange-500 via-pink-500 to-blue-500 px-4 py-2 text-sm font-medium text-white shadow-md hover:brightness-110 hover:shadow-lg transition-colors"
             >
               <RiAddLine size={16} />
-              New Automation
+              Create Automation
             </Link>
           </div>
         </div>
-
-        {/* ── System Requests ─────────────────────────────────────────────── */}
-        <SystemRequestsSection
-          suggestions={suggestions}
-          filter={suggestionFilter}
-          onFilterChange={setSuggestionFilter}
-          onApprove={handleSuggestionApprove}
-          onDismiss={handleSuggestionDismiss}
-        />
 
         {/* ── Horizontal tab bar ────────────────────────────────────────────── */}
         <div className="flex items-center border-b border-border-subtle mb-5">
@@ -544,7 +680,7 @@ export function WorkspacesClient({
                   <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-accent rounded-t" />
                 )}
                 <RiFlashlightLine size={14} />
-                Current Activities
+                Current Automation Activities
               </button>
 
               <button
@@ -570,11 +706,44 @@ export function WorkspacesClient({
                   </span>
                 )}
               </button>
+
+              <button
+                onClick={() => setActiveTab('requests')}
+                className={[
+                  'relative flex items-center gap-2 px-4 py-2.5 text-[13px] font-medium transition-colors',
+                  activeTab === 'requests'
+                    ? 'text-text-primary'
+                    : 'text-text-tertiary hover:text-text-secondary',
+                ].join(' ')}
+              >
+                {activeTab === 'requests' && (
+                  <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-accent rounded-t" />
+                )}
+                <RiRobot2Line size={14} />
+                System Requests
+                {suggestions.filter((s) => s.status === 'pending').length > 0 && (
+                  <span
+                    className="inline-flex items-center justify-center text-[10px] font-bold text-white leading-none px-1.5 py-[3px] rounded-full min-w-[18px] text-center"
+                    style={{ background: 'var(--accent)' }}
+                  >
+                    {suggestions.filter((s) => s.status === 'pending').length}
+                  </span>
+                )}
+              </button>
         </div>
 
         {/* ── Tab content ───────────────────────────────────────────────────── */}
 
-        {activeTab === 'current' ? (
+        {activeTab === 'requests' ? (
+          /* System Requests — agentic intelligence suggestions */
+          <SystemRequestsSection
+            suggestions={suggestions}
+            filter={suggestionFilter}
+            onFilterChange={setSuggestionFilter}
+            onApprove={handleSuggestionApprove}
+            onDismiss={handleSuggestionDismiss}
+          />
+        ) : activeTab === 'current' ? (
 
           /* Current Activities — department sidebar + flows grid */
           <div className="flex gap-6 items-start">

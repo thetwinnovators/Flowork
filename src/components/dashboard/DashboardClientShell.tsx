@@ -127,8 +127,8 @@ const SECTOR_DEMO: Record<string, {
         entity: 'Greenfield Dental', deliverable: 'W-9 form', ctaLabel: 'View document', ctaHref: '/docs/collections' },
     ],
     quickActions: [
-      { label: 'New Automation', href: '/flows/new', accent: true },
-      { label: 'Browse Templates', href: '/templates' },
+      { label: 'Create Automation', href: '/flows/new', accent: true },
+      { label: 'Browse Automation Templates', href: '/templates' },
       { label: 'View All Flows', href: '/flows' },
       { label: 'View Invoices', href: '/invoices' },
     ],
@@ -175,8 +175,8 @@ const SECTOR_DEMO: Record<string, {
         entity: 'Bright Realty billing', deliverable: 'April rent invoices', ctaLabel: 'Fix in Settings', ctaHref: '/settings/integrations', needsAction: true },
     ],
     quickActions: [
-      { label: 'New Automation', href: '/flows/new', accent: true },
-      { label: 'Browse Templates', href: '/templates' },
+      { label: 'Create Automation', href: '/flows/new', accent: true },
+      { label: 'Browse Automation Templates', href: '/templates' },
       { label: 'View All Flows', href: '/flows' },
       { label: 'View Invoices', href: '/invoices' },
     ],
@@ -222,8 +222,8 @@ const SECTOR_DEMO: Record<string, {
         entity: 'Thompson Industries', deliverable: 'Retainer agreement (14.2MB)', ctaLabel: 'Re-upload', ctaHref: '/flows', needsAction: true },
     ],
     quickActions: [
-      { label: 'New Automation', href: '/flows/new', accent: true },
-      { label: 'Browse Templates', href: '/templates' },
+      { label: 'Create Automation', href: '/flows/new', accent: true },
+      { label: 'Browse Automation Templates', href: '/templates' },
       { label: 'View All Flows', href: '/flows' },
       { label: 'View Invoices', href: '/invoices' },
     ],
@@ -270,8 +270,8 @@ const SECTOR_DEMO: Record<string, {
         entity: 'Riverside Construction', deliverable: 'Invoice #INV-2026-008', ctaLabel: 'Review duplicate', ctaHref: '/invoices/d8', needsAction: true },
     ],
     quickActions: [
-      { label: 'New Automation', href: '/flows/new', accent: true },
-      { label: 'Browse Templates', href: '/templates' },
+      { label: 'Create Automation', href: '/flows/new', accent: true },
+      { label: 'Browse Automation Templates', href: '/templates' },
       { label: 'View All Flows', href: '/flows' },
       { label: 'View Invoices', href: '/invoices' },
     ],
@@ -623,11 +623,11 @@ export function DashboardClientShell({
         <div className="flex items-center gap-2 flex-shrink-0">
           <Link href="/flows/new" className="inline-flex items-center gap-1.5 rounded-lg bg-[linear-gradient(135deg,#F97316,#EC4899,#3B82F6)] px-3.5 py-2 text-[13px] font-medium text-white shadow-md hover:brightness-110 hover:shadow-lg transition-colors">
             <RiFlashlightLine size={14} />
-            New Automation
+            Create Automation
           </Link>
           <Link href="/templates" className="inline-flex items-center gap-1.5 rounded-lg shadow-sm bg-surface px-3.5 py-2 text-[13px] font-medium text-text-secondary hover:bg-surface-sunken transition-colors">
             <RiFolderLine size={14} className="text-text-tertiary" />
-            Templates
+            Automation Templates
           </Link>
         </div>
       </div>

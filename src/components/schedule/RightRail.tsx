@@ -1,17 +1,28 @@
 // src/components/schedule/RightRail.tsx
 'use client'
 
-import Link from 'next/link'
 import { RiArrowRightLine } from '@remixicon/react'
 import {
   type ScheduleEvent,
-  CATEGORY_CONFIG, STATUS_LABEL, STATUS_COLOR, SEVERITY_COLOR,
+  STATUS_LABEL, STATUS_COLOR, SEVERITY_COLOR,
   isEventUrgent,
 } from './scheduleData'
 
 interface RightRailProps {
   events:      ScheduleEvent[]
   onOpenEvent: (id: string) => void
+}
+
+function DateChip({ iso }: { iso: string }) {
+  const date  = new Date(iso)
+  const month = date.toLocaleDateString('en-US', { month: 'short' })
+  const day   = date.getDate()
+  return (
+    <div className="flex flex-col items-center justify-center flex-shrink-0 w-9 rounded-md border border-[#F7F7F7] bg-white py-1 text-center shadow-sm">
+      <span className="text-[7px] font-bold uppercase tracking-wider text-[#8B9193] leading-none">{month}</span>
+      <span className="text-[14px] font-bold text-[#0D1112] leading-tight tabular-nums" style={{ letterSpacing: '-0.02em' }}>{day}</span>
+    </div>
+  )
 }
 
 export function RightRail({ events, onOpenEvent }: RightRailProps) {
@@ -28,10 +39,6 @@ export function RightRail({ events, onOpenEvent }: RightRailProps) {
     .sort((a, b) => new Date(a.datetimeStart).getTime() - new Date(b.datetimeStart).getTime())
     .slice(0, 6)
 
-  function fmtDate(iso: string) {
-    return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-  }
-
   return (
     <div className="space-y-4">
       {urgent.length > 0 && (
@@ -42,32 +49,24 @@ export function RightRail({ events, onOpenEvent }: RightRailProps) {
             </p>
           </div>
           <div className="divide-y divide-border-subtle">
-            {urgent.map(ev => {
-              const catCfg = CATEGORY_CONFIG[ev.category]
-              return (
-                <button
-                  key={ev.id}
-                  onClick={() => onOpenEvent(ev.id)}
-                  className="w-full text-left flex items-center gap-2.5 px-4 py-3 hover:bg-teal-50 transition-colors group"
-                >
-                  <div
-                    className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0"
-                    style={{ background: catCfg.bg, color: catCfg.color }}
-                  >
-                    {catCfg.icon}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[12px] font-medium text-text-primary truncate">{ev.title}</p>
-                    {ev.severity && ev.severity !== 'low' && (
-                      <p className="text-[10px] font-semibold mt-0.5" style={{ color: SEVERITY_COLOR[ev.severity] }}>
-                        {ev.severity}
-                      </p>
-                    )}
-                  </div>
-                  <RiArrowRightLine size={12} className="text-text-tertiary group-hover:text-[var(--accent)] flex-shrink-0 transition-colors" />
-                </button>
-              )
-            })}
+            {urgent.map(ev => (
+              <button
+                key={ev.id}
+                onClick={() => onOpenEvent(ev.id)}
+                className="w-full text-left flex items-center gap-2.5 px-4 py-3 hover:bg-teal-50 transition-colors group"
+              >
+                <DateChip iso={ev.datetimeStart} />
+                <div className="flex-1 min-w-0">
+                  <p className="text-[12px] font-medium text-text-primary truncate">{ev.title}</p>
+                  {ev.severity && ev.severity !== 'low' && (
+                    <p className="text-[10px] font-semibold mt-0.5" style={{ color: SEVERITY_COLOR[ev.severity] }}>
+                      {ev.severity}
+                    </p>
+                  )}
+                </div>
+                <RiArrowRightLine size={12} className="text-text-tertiary group-hover:text-[var(--accent)] flex-shrink-0 transition-colors" />
+              </button>
+            ))}
           </div>
         </div>
       )}
@@ -79,23 +78,16 @@ export function RightRail({ events, onOpenEvent }: RightRailProps) {
           </div>
           <div className="divide-y divide-border-subtle">
             {upcoming.map(ev => {
-              const catCfg = CATEGORY_CONFIG[ev.category]
-              const stCfg  = STATUS_COLOR[ev.status]
+              const stCfg = STATUS_COLOR[ev.status]
               return (
                 <button
                   key={ev.id}
                   onClick={() => onOpenEvent(ev.id)}
                   className="w-full text-left flex items-center gap-2.5 px-4 py-3 hover:bg-teal-50 transition-colors"
                 >
-                  <div
-                    className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0"
-                    style={{ background: catCfg.bg, color: catCfg.color }}
-                  >
-                    {catCfg.icon}
-                  </div>
+                  <DateChip iso={ev.datetimeStart} />
                   <div className="flex-1 min-w-0">
                     <p className="text-[12px] font-medium text-text-primary truncate">{ev.title}</p>
-                    <p className="text-[10px] text-text-tertiary mt-0.5">{fmtDate(ev.datetimeStart)}</p>
                   </div>
                   <span
                     className="text-[9px] font-semibold px-1.5 py-0.5 rounded flex-shrink-0"

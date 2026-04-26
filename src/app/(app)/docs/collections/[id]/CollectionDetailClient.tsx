@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import { useToast } from '@/components/ui/Toast'
 import {
@@ -169,6 +170,19 @@ function HowItWorksPanel({ onDismiss }: { onDismiss: () => void }) {
   )
 }
 
+// ─── Agent avatars ────────────────────────────────────────────────────────────
+const AGENT_AVATARS = [
+  '/agents/female1.PNG', '/agents/female2.PNG', '/agents/female3.PNG',
+  '/agents/female4.PNG', '/agents/female5.PNG',
+  '/agents/male1.PNG',   '/agents/male2.PNG',   '/agents/male3.PNG',
+  '/agents/male4.PNG',   '/agents/male5.PNG',   '/agents/male6.PNG',
+]
+function pickAvatar(id: string): string {
+  let h = 0
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) & 0x7fffffff
+  return AGENT_AVATARS[h % AGENT_AVATARS.length]
+}
+
 // ─── Status-aware hint ────────────────────────────────────────────────────────
 
 function StatusHint({
@@ -179,6 +193,7 @@ function StatusHint({
   onSendReminder,
   onMarkComplete,
   onExtend,
+  seed,
 }: {
   status: string
   pendingCount: number
@@ -187,6 +202,7 @@ function StatusHint({
   onSendReminder: () => void
   onMarkComplete: () => void
   onExtend: () => void
+  seed: string
 }) {
   if (status === 'complete') {
     return (
@@ -239,9 +255,9 @@ function StatusHint({
 
   if (status === 'open' && pendingCount > 0) {
     return (
-      <div className="flex items-start gap-2.5 rounded-xl px-4 py-3 mb-4 border border-orange-200/60" style={{ background: 'linear-gradient(135deg, #FFEDD5 0%, #FCE7F3 100%)' }}>
-        <RiInformationLine size={15} className="text-orange-400 flex-shrink-0 mt-0.5" />
-        <p className="text-[12px] text-[#677174]">
+      <div className="flex items-start gap-3 rounded-xl px-4 py-3 mb-4 border border-orange-200/60" style={{ background: 'linear-gradient(135deg, #FFEDD5 0%, #FCE7F3 100%)' }}>
+        <img src={pickAvatar(seed)} alt="" className="w-10 h-10 rounded-full object-cover flex-shrink-0 mt-0.5" />
+        <p className="text-[12px] text-[#677174] pt-1">
           <span className="font-semibold text-[#0D1112]">Waiting on {pendingCount} document{pendingCount !== 1 ? 's' : ''}. </span>
           Share the <button onClick={onCopyLink} className="text-[#177F86] font-medium hover:underline">submission link</button> with your contacts so they can upload directly. No Flowerk.io account required.
         </p>
@@ -252,6 +268,341 @@ function StatusHint({
   return null
 }
 
+
+// ─── Extend deadline modal ───────────────────────────────────────────────────
+
+function ExtendDeadlineModal({
+  currentDeadline,
+  onCancel,
+  onConfirm,
+}: {
+  currentDeadline: string | null
+  onCancel: () => void
+  onConfirm: (date: string) => void
+}) {
+  const defaultDate = (() => {
+    const base = currentDeadline ? new Date(currentDeadline) : new Date()
+    if (base < new Date()) {
+      // Already past — default to 7 days from today
+      const d = new Date()
+      d.setDate(d.getDate() + 7)
+      return d.toISOString().split('T')[0]
+    }
+    base.setDate(base.getDate() + 7)
+    return base.toISOString().split('T')[0]
+  })()
+  const [date, setDate] = useState(defaultDate)
+  const today = new Date().toISOString().split('T')[0]
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+      onClick={(e) => { if (e.target === e.currentTarget) onCancel() }}
+    >
+      <div className="bg-surface rounded-2xl border border-border-default shadow-xl p-6 w-full max-w-sm mx-4">
+        <h2 className="text-[15px] font-semibold text-text-primary mb-1">Extend deadline</h2>
+        <p className="text-[12px] text-text-secondary mb-5 leading-relaxed">
+          Pick a new deadline. The collection will reopen and pending contacts will receive a reminder.
+        </p>
+
+        <label className="block text-[11px] font-semibold text-text-secondary uppercase tracking-wider mb-1.5">
+          New deadline
+        </label>
+        <input
+          type="date"
+          value={date}
+          min={today}
+          onChange={(e) => setDate(e.target.value)}
+          className="w-full px-3 py-2 rounded-lg border border-border-default text-[13px] text-text-primary bg-surface-sunken focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent"
+        />
+        {currentDeadline && (
+          <p className="text-[11px] text-text-tertiary mt-1.5">
+            Current deadline: {new Date(currentDeadline).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+          </p>
+        )}
+
+        <div className="flex gap-2 mt-5">
+          <button
+            onClick={onCancel}
+            className="flex-1 px-4 py-2 rounded-lg text-[13px] font-medium border border-border-default text-text-secondary hover:bg-surface-sunken transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={() => date && onConfirm(date)}
+            disabled={!date}
+            className="flex-1 px-4 py-2 rounded-lg text-[13px] font-semibold bg-accent text-white hover:bg-accent-hover disabled:opacity-50 transition-colors"
+          >
+            Extend deadline
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  )
+}
+
+// ─── Final reminder email modal ──────────────────────────────────────────────
+
+function ReminderEmailModal({
+  recipientName,
+  recipientEmail,
+  collectionName,
+  pendingDocs,
+  submissionLink,
+  onCancel,
+  onSend,
+}: {
+  recipientName?: string | null
+  recipientEmail?: string | null
+  collectionName: string
+  pendingDocs: string[]
+  submissionLink: string
+  onCancel: () => void
+  onSend: (body: string) => void
+}) {
+  const greeting = recipientName ? `Hi ${recipientName},` : 'Hi,'
+  const docList   = pendingDocs.map((d) => `  • ${d}`).join('\n')
+  const defaultBody = `${greeting}
+
+We're still waiting on the following document${pendingDocs.length !== 1 ? 's' : ''} for "${collectionName}":
+
+${docList}
+
+Please submit them using the link below — no account required:
+${submissionLink}
+
+If you have any questions, just reply to this email.
+
+Thank you`
+
+  const [body, setBody] = useState(defaultBody)
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+      onClick={(e) => { if (e.target === e.currentTarget) onCancel() }}
+    >
+      <div className="bg-surface rounded-2xl border border-border-default shadow-xl w-full max-w-lg mx-4 overflow-hidden">
+        {/* Header */}
+        <div className="flex items-center justify-between px-5 py-4 border-b border-border-subtle">
+          <div>
+            <h2 className="text-[14px] font-semibold text-text-primary">Final reminder email</h2>
+            {recipientEmail && (
+              <p className="text-[11px] text-text-tertiary mt-0.5">
+                To: {recipientName ? `${recipientName} <${recipientEmail}>` : recipientEmail}
+              </p>
+            )}
+          </div>
+          <button
+            onClick={onCancel}
+            className="p-1 rounded-lg text-text-tertiary hover:text-text-primary hover:bg-surface-sunken transition-colors"
+          >
+            <RiCloseLine size={16} />
+          </button>
+        </div>
+
+        {/* Subject (read-only preview) */}
+        <div className="px-5 pt-4">
+          <label className="block text-[11px] font-semibold text-text-secondary uppercase tracking-wider mb-1.5">
+            Subject
+          </label>
+          <div className="px-3 py-2 rounded-lg border border-border-subtle bg-surface-sunken text-[12px] text-text-secondary">
+            Action required: {collectionName} — documents still needed
+          </div>
+        </div>
+
+        {/* Body (editable) */}
+        <div className="px-5 pt-3 pb-4">
+          <label className="block text-[11px] font-semibold text-text-secondary uppercase tracking-wider mb-1.5">
+            Message
+          </label>
+          <textarea
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            rows={11}
+            className="w-full px-3 py-2.5 rounded-lg border border-border-default text-[12px] text-text-primary bg-surface leading-relaxed focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent resize-none font-mono"
+          />
+          <p className="text-[11px] text-text-tertiary mt-1">Edit as needed — this is exactly what will be sent.</p>
+        </div>
+
+        {/* Actions */}
+        <div className="flex gap-2 px-5 pb-5">
+          <button
+            onClick={onCancel}
+            className="flex-1 px-4 py-2 rounded-lg text-[13px] font-medium border border-border-default text-text-secondary hover:bg-surface-sunken transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={() => onSend(body)}
+            className="flex-1 px-4 py-2 rounded-lg text-[13px] font-semibold bg-accent text-white hover:bg-accent-hover transition-colors inline-flex items-center justify-center gap-1.5"
+          >
+            <RiMailSendLine size={13} /> Send reminder
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  )
+}
+
+// ─── Doc viewer modal ────────────────────────────────────────────────────────
+
+function DocViewerModal({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="fixed inset-0 z-[100] flex flex-col" style={{ background: '#1a1a1a' }}>
+      {/* Toolbar */}
+      <div className="flex items-center justify-between px-5 py-3 bg-[#111] border-b border-white/10 flex-shrink-0">
+        <div className="flex items-center gap-3">
+          <RiFileLine size={15} className="text-white/60" />
+          <span className="text-[13px] font-semibold text-white">lease_12a.pdf</span>
+          <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-medium">Signed</span>
+        </div>
+        <div className="flex items-center gap-3">
+          <button className="inline-flex items-center gap-1.5 text-[12px] font-medium text-white/70 hover:text-white transition-colors">
+            <RiDownloadLine size={13} /> Download
+          </button>
+          <button
+            onClick={onClose}
+            className="p-1.5 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors"
+            aria-label="Close"
+          >
+            <RiCloseLine size={18} />
+          </button>
+        </div>
+      </div>
+
+      {/* Document canvas */}
+      <div className="flex-1 overflow-y-auto flex justify-center py-8 px-4">
+        {/* A4 paper */}
+        <div className="w-full max-w-[700px] bg-white rounded shadow-2xl text-[#1a1a1a] font-sans" style={{ minHeight: 990, padding: '72px 80px' }}>
+
+          {/* Letterhead */}
+          <div className="flex items-start justify-between mb-10 pb-6 border-b border-gray-200">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400 mb-1">Lease Agreement</p>
+              <h1 className="text-[22px] font-bold text-gray-900 leading-tight">Residential Lease — Unit 12A</h1>
+              <p className="text-[13px] text-gray-500 mt-1">4820 Westlake Drive, Austin, TX 78701</p>
+            </div>
+            <div className="text-right">
+              <p className="text-[11px] text-gray-400">Document ID</p>
+              <p className="text-[12px] font-mono text-gray-700">LEA-2026-00512A</p>
+              <p className="text-[11px] text-gray-400 mt-1">Executed</p>
+              <p className="text-[12px] font-medium text-gray-700">March 4, 2026</p>
+            </div>
+          </div>
+
+          {/* Parties */}
+          <section className="mb-8">
+            <h2 className="text-[11px] font-bold uppercase tracking-widest text-gray-400 mb-3">1. Parties</h2>
+            <div className="grid grid-cols-2 gap-6">
+              <div className="rounded-lg bg-gray-50 border border-gray-100 p-4">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Landlord</p>
+                <p className="text-[14px] font-semibold text-gray-900">Bright Realty LLC</p>
+                <p className="text-[12px] text-gray-500 mt-0.5">finance@brightrealty.com</p>
+                <p className="text-[12px] text-gray-500">ABN 55 123 456 789</p>
+              </div>
+              <div className="rounded-lg bg-gray-50 border border-gray-100 p-4">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Tenant</p>
+                <p className="text-[14px] font-semibold text-gray-900">Jordan & Casey Ellison</p>
+                <p className="text-[12px] text-gray-500 mt-0.5">j.ellison@email.com</p>
+                <p className="text-[12px] text-gray-500">+1 (512) 334-8821</p>
+              </div>
+            </div>
+          </section>
+
+          {/* Lease terms */}
+          <section className="mb-8">
+            <h2 className="text-[11px] font-bold uppercase tracking-widest text-gray-400 mb-3">2. Lease Terms</h2>
+            <div className="grid grid-cols-3 gap-4 mb-4">
+              {[
+                { label: 'Lease Start', value: 'April 1, 2026' },
+                { label: 'Lease End',   value: 'March 31, 2027' },
+                { label: 'Term',        value: '12 months' },
+              ].map(({ label, value }) => (
+                <div key={label} className="rounded-lg border border-gray-100 p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-0.5">{label}</p>
+                  <p className="text-[13px] font-semibold text-gray-900">{value}</p>
+                </div>
+              ))}
+            </div>
+            <div className="grid grid-cols-3 gap-4">
+              {[
+                { label: 'Monthly Rent',    value: '$2,650.00' },
+                { label: 'Security Deposit', value: '$5,300.00' },
+                { label: 'Due Date',         value: '1st of each month' },
+              ].map(({ label, value }) => (
+                <div key={label} className="rounded-lg border border-gray-100 p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-0.5">{label}</p>
+                  <p className="text-[13px] font-semibold text-gray-900">{value}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Clauses */}
+          <section className="mb-8 space-y-4 text-[13px] text-gray-700 leading-relaxed">
+            <h2 className="text-[11px] font-bold uppercase tracking-widest text-gray-400 mb-3">3. Terms & Conditions</h2>
+            <p><span className="font-semibold text-gray-900">3.1 Permitted Use.</span> The premises shall be used solely as a private residential dwelling. No commercial activity is permitted without prior written consent of the Landlord.</p>
+            <p><span className="font-semibold text-gray-900">3.2 Maintenance.</span> Tenant agrees to maintain the premises in clean and sanitary condition and to notify Landlord promptly of any damage or required repairs exceeding $150 in estimated cost.</p>
+            <p><span className="font-semibold text-gray-900">3.3 Alterations.</span> Tenant shall make no alterations, additions, or improvements to the premises without the prior written consent of Landlord. All approved alterations become property of Landlord upon termination.</p>
+            <p><span className="font-semibold text-gray-900">3.4 Subletting.</span> Tenant shall not sublet the premises or any portion thereof without the prior written approval of Landlord.</p>
+            <p><span className="font-semibold text-gray-900">3.5 Entry by Landlord.</span> Landlord may enter the premises upon 24-hour written notice for inspection, repairs, or showing to prospective tenants or purchasers, except in cases of emergency.</p>
+          </section>
+
+          {/* Signatures */}
+          <section className="mt-12 pt-8 border-t border-gray-200">
+            <h2 className="text-[11px] font-bold uppercase tracking-widest text-gray-400 mb-6">Signatures</h2>
+            <div className="grid grid-cols-2 gap-10">
+              {/* Landlord sig */}
+              <div>
+                <p className="text-[11px] text-gray-500 mb-3">Signed by Landlord</p>
+                <div className="h-14 flex items-end pb-1 border-b-2 border-gray-300 mb-2">
+                  <span className="font-['Georgia',serif] text-[26px] text-gray-800 italic leading-none" style={{ fontFamily: 'Georgia, serif' }}>
+                    M. Richardson
+                  </span>
+                </div>
+                <p className="text-[12px] text-gray-700 font-medium mt-1">Marcus Richardson</p>
+                <p className="text-[11px] text-gray-400">Managing Director, Bright Realty LLC</p>
+                <p className="text-[11px] text-gray-400 mt-0.5">March 4, 2026 · 09:14 AM CST</p>
+                <div className="mt-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200">
+                  <RiShieldCheckLine size={10} className="text-emerald-600" />
+                  <span className="text-[10px] text-emerald-700 font-semibold">Verified · e-Sign ID 4F2A9C</span>
+                </div>
+              </div>
+              {/* Tenant sig */}
+              <div>
+                <p className="text-[11px] text-gray-500 mb-3">Signed by Tenant</p>
+                <div className="h-14 flex items-end pb-1 border-b-2 border-gray-300 mb-2">
+                  <span className="font-['Georgia',serif] text-[26px] text-gray-800 italic leading-none" style={{ fontFamily: 'Georgia, serif' }}>
+                    J. Ellison
+                  </span>
+                </div>
+                <p className="text-[12px] text-gray-700 font-medium mt-1">Jordan Ellison</p>
+                <p className="text-[11px] text-gray-400">Tenant</p>
+                <p className="text-[11px] text-gray-400 mt-0.5">March 4, 2026 · 11:47 AM CST</p>
+                <div className="mt-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200">
+                  <RiShieldCheckLine size={10} className="text-emerald-600" />
+                  <span className="text-[10px] text-emerald-700 font-semibold">Verified · e-Sign ID 8B71E3</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Audit footer */}
+            <div className="mt-10 pt-4 border-t border-gray-100 flex items-center justify-between">
+              <p className="text-[10px] text-gray-400 font-mono">SHA-256: a3f8c2d1e9b7…4490f</p>
+              <div className="flex items-center gap-1.5">
+                <RiCheckboxCircleLine size={12} className="text-emerald-500" />
+                <p className="text-[10px] text-gray-500 font-medium">Tamper-evident · Flowerk Docs · Page 1 of 1</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 // ─── Main component ──────────────────────────────────────────────────────────
 
@@ -269,16 +620,20 @@ export function CollectionDetailClient({
   const style = STATUS_STYLES[status] ?? STATUS_STYLES.open
 
   const { toast } = useToast()
-  const [showGuide, setShowGuide] = useState(true)
+  const [showGuide,         setShowGuide]         = useState(true)
+  const [showExtendModal,   setShowExtendModal]   = useState(false)
+  const [showReminderModal, setShowReminderModal] = useState(false)
+  const [showDocViewer,     setShowDocViewer]     = useState(false)
   const [automations, setAutomations] = useState<Record<string, boolean>>(
     Object.fromEntries(AUTOMATIONS.map((a) => [a.id, a.defaultOn]))
   )
   const [isPending, startTransition] = useTransition()
-  const [reminderSent, setReminderSent] = useState(false)
-  const [localStatus, setLocalStatus] = useState(status)
-  const [localStyle, setLocalStyle] = useState(style)
+  const [reminderSent,          setReminderSent]          = useState(false)
+  const [localStatus,           setLocalStatus]           = useState(status)
+  const [localStyle,            setLocalStyle]            = useState(style)
+  const [localDeadline,         setLocalDeadline]         = useState(deadline)
   const [manuallyCompletedDocs, setManuallyCompletedDocs] = useState<Set<string>>(new Set())
-  const [expandedDoc, setExpandedDoc] = useState<number | null>(null)
+  const [expandedDoc,           setExpandedDoc]           = useState<number | null>(null)
 
   const submittedTypes = new Set(submissions.map((s) => s.doc_type.toLowerCase()))
   const pendingDocs = requiredDocs.filter(
@@ -291,15 +646,42 @@ export function CollectionDetailClient({
     navigator.clipboard.writeText(link).then(() => toast('Submission link copied to clipboard', 'success'))
   }
 
+  // Per-doc or bulk direct reminder (no modal)
   function handleSendReminder(docName?: string) {
     startTransition(async () => {
-      // In real app: call server action to queue reminder email job
       await new Promise((r) => setTimeout(r, 600))
       setReminderSent(true)
       const msg = docName
         ? `Reminder sent for "${docName}"`
         : `Reminder sent for ${pendingDocs.length} pending document${pendingDocs.length !== 1 ? 's' : ''}`
       toast(msg, 'success')
+    })
+  }
+
+  // Final reminder from the expired banner — sends the composed email
+  function handleFinalReminderSend(_body: string) {
+    startTransition(async () => {
+      await new Promise((r) => setTimeout(r, 700))
+      setReminderSent(true)
+      setShowReminderModal(false)
+      const who = contactEmail ?? 'contact'
+      toast(`Reminder sent to ${who} for ${pendingDocs.length} pending document${pendingDocs.length !== 1 ? 's' : ''}`, 'success')
+    })
+  }
+
+  function handleExtend(newDate: string) {
+    startTransition(async () => {
+      await new Promise((r) => setTimeout(r, 400))
+      setLocalDeadline(newDate)
+      if (localStatus === 'expired') {
+        setLocalStatus('open')
+        setLocalStyle(STATUS_STYLES.open)
+      }
+      setShowExtendModal(false)
+      toast(
+        `Deadline extended to ${new Date(newDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`,
+        'success',
+      )
     })
   }
 
@@ -321,8 +703,8 @@ export function CollectionDetailClient({
     })
   }
 
-  const daysUntilDeadline = deadline
-    ? Math.ceil((new Date(deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+  const daysUntilDeadline = localDeadline
+    ? Math.ceil((new Date(localDeadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
     : null
 
   return (
@@ -345,9 +727,10 @@ export function CollectionDetailClient({
         pendingCount={pendingDocs.length}
         allReceived={allReceived}
         onCopyLink={handleCopyLink}
-        onSendReminder={handleSendReminder}
+        onSendReminder={() => setShowReminderModal(true)}
         onMarkComplete={handleMarkComplete}
-        onExtend={() => toast('Deadline extension — coming soon', 'info')}
+        onExtend={() => setShowExtendModal(true)}
+        seed={id}
       />
 
       {/* Main card */}
@@ -366,7 +749,7 @@ export function CollectionDetailClient({
               </div>
             )}
             <div className="flex items-center gap-3 mt-1.5">
-              {deadline && (
+              {localDeadline && (
                 <span className={`flex items-center gap-1 text-[12px] ${
                   daysUntilDeadline !== null && daysUntilDeadline < 0
                     ? 'text-[var(--status-error)]'
@@ -375,7 +758,7 @@ export function CollectionDetailClient({
                     : 'text-text-tertiary'
                 }`}>
                   <RiTimeLine size={13} />
-                  Due {new Date(deadline).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+                  Due {new Date(localDeadline).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
                   {daysUntilDeadline !== null && daysUntilDeadline > 0 && daysUntilDeadline <= 7 && (
                     <span className="ml-1 text-[var(--status-warning)] font-medium">({daysUntilDeadline}d left)</span>
                   )}
@@ -435,9 +818,9 @@ export function CollectionDetailClient({
           )}
 
           {/* Extend deadline */}
-          {localStatus === 'open' && (
+          {(localStatus === 'open' || localStatus === 'expired') && (
             <button
-              onClick={() => toast('Deadline extension — coming soon')}
+              onClick={() => setShowExtendModal(true)}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-medium border border-border-default text-text-secondary hover:text-text-primary hover:bg-surface-sunken transition-colors"
             >
               <RiCalendarLine size={13} />
@@ -505,7 +888,7 @@ export function CollectionDetailClient({
                             <RiEyeLine size={12} /> View
                           </a>
                         ) : (
-                          <button onClick={() => toast(`${sub.file_name} — viewer available in production`, 'info')}
+                          <button onClick={() => setShowDocViewer(true)}
                             className="inline-flex items-center gap-1 text-[11px] font-medium text-text-secondary hover:text-text-primary transition-colors">
                             <RiEyeLine size={12} /> View
                           </button>
@@ -547,7 +930,7 @@ export function CollectionDetailClient({
                         >
                           <RiMailSendLine size={11} /> Remind
                         </button>
-                        <span className="text-[11px] text-text-tertiary">Pending</span>
+                        <span className="text-[11px] text-text-tertiary">Pending…</span>
                       </div>
                     )}
                   </div>
@@ -642,6 +1025,32 @@ export function CollectionDetailClient({
 
       </div>{/* end two-column row */}
     </div>
+
+    {/* ── Doc viewer ── */}
+    {showDocViewer && createPortal(
+      <DocViewerModal onClose={() => setShowDocViewer(false)} />,
+      document.body
+    )}
+
+    {/* ── Modals (portaled to document.body) ── */}
+    {showExtendModal && (
+      <ExtendDeadlineModal
+        currentDeadline={localDeadline}
+        onCancel={() => setShowExtendModal(false)}
+        onConfirm={handleExtend}
+      />
+    )}
+    {showReminderModal && (
+      <ReminderEmailModal
+        recipientName={contactName}
+        recipientEmail={contactEmail}
+        collectionName={name}
+        pendingDocs={pendingDocs}
+        submissionLink={`${window.location.origin}/submit/${id}`}
+        onCancel={() => setShowReminderModal(false)}
+        onSend={handleFinalReminderSend}
+      />
+    )}
     </div>
   )
 }

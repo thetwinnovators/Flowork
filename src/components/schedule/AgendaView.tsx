@@ -7,7 +7,7 @@ import {
   RiArrowRightLine, RiArrowDownSLine, RiFlashlightLine,
 } from '@remixicon/react'
 import {
-  groupAgendaEvents, CATEGORY_CONFIG, STATUS_LABEL, STATUS_COLOR, SEVERITY_COLOR,
+  groupAgendaEvents, STATUS_LABEL, STATUS_COLOR, SEVERITY_COLOR,
   type ScheduleEvent, type AgendaGroup,
 } from './scheduleData'
 
@@ -24,8 +24,11 @@ function AgendaEventRow({
   event, onOpenEvent,
 }: { event: ScheduleEvent; onOpenEvent: (id: string) => void }) {
   const rowRef = useRef<HTMLDivElement>(null)
-  const catCfg = CATEGORY_CONFIG[event.category]
   const stCfg  = STATUS_COLOR[event.status]
+
+  const date  = new Date(event.datetimeStart)
+  const month = date.toLocaleDateString('en-US', { month: 'short' })
+  const day   = date.getDate()
 
   return (
     <div
@@ -33,11 +36,19 @@ function AgendaEventRow({
       onClick={() => onOpenEvent(event.id)}
       className="flex items-start gap-3 px-4 py-3.5 hover:bg-teal-50 cursor-pointer transition-colors group"
     >
-      <div
-        className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5"
-        style={{ background: catCfg.bg, color: catCfg.color }}
-      >
-        {catCfg.icon}
+      {/* Date chip */}
+      <div className="flex flex-col items-center justify-center flex-shrink-0 w-14 rounded-lg border border-[#F7F7F7] bg-white py-1.5 text-center shadow-sm">
+        <span className="text-[8px] font-bold uppercase tracking-wider text-[#8B9193] leading-none">
+          {month}
+        </span>
+        <span className="text-[18px] font-bold text-[#0D1112] leading-tight tabular-nums" style={{ letterSpacing: '-0.02em' }}>
+          {day}
+        </span>
+        {event.time && (
+          <span className="text-[8px] text-[#8B9193] leading-none mt-0.5">
+            {event.time}
+          </span>
+        )}
       </div>
 
       <div className="flex-1 min-w-0">
@@ -65,7 +76,6 @@ function AgendaEventRow({
 
         <div className="flex items-center gap-2 mt-1 flex-wrap">
           {event.source && <span className="text-[11px] text-text-tertiary">{event.source}</span>}
-          {event.time   && <span className="text-[11px] text-text-tertiary">· {event.time}</span>}
           {event.actor  && <span className="text-[11px] text-text-tertiary">· {event.actor}</span>}
         </div>
 
@@ -154,10 +164,7 @@ export function AgendaView({ events, selectedDate: _selectedDate, onOpenEvent, o
       {mainGroups.map(group => (
         <div
           key={group.key}
-          className={[
-            'bg-surface rounded-xl border border-border-default overflow-hidden',
-            group.key === 'needs_attention' ? 'border-l-4 border-l-red-400' : '',
-          ].join(' ')}
+          className="bg-surface rounded-xl border border-border-default overflow-hidden"
         >
           <GroupHeader group={group} offRange={offRange && group.key === 'needs_attention'} />
           <div className="divide-y divide-border-subtle">

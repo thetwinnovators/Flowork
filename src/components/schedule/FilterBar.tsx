@@ -1,145 +1,110 @@
 // src/components/schedule/FilterBar.tsx
 'use client'
 
-import { useState } from 'react'
-import { RiCloseLine, RiArrowDownSLine } from '@remixicon/react'
+import { useMemo } from 'react'
+import { RiArrowDownSLine, RiCloseLine } from '@remixicon/react'
 import {
-  type FilterState, type EventCategory, type EventStatus,
-  DEFAULT_FILTERS,
+  type FilterState, type EventCategory, type EventStatus, type ScheduleEvent,
+  DEFAULT_FILTERS, isEventUrgent,
 } from './scheduleData'
 
 interface FilterBarProps {
   filters:  FilterState
   onChange: (f: FilterState) => void
+  /** All (unfiltered) events — used to compute per-pill counts. */
+  events:   ScheduleEvent[]
 }
 
-const QUICK_FILTERS: { label: string; filter: Partial<FilterState> }[] = [
-  { label: 'All',             filter: DEFAULT_FILTERS },
-  { label: 'Needs attention', filter: { statuses: ['overdue', 'failed', 'needs_review'] } },
-  { label: 'Automations',     filter: { categories: ['automation'] } },
-  { label: 'Invoices',        filter: { categories: ['invoice'] } },
-  { label: 'Overdue',         filter: { statuses: ['overdue'] } },
-]
-
-const ALL_CATEGORIES: EventCategory[] = [
-  'automation', 'invoice', 'reminder', 'task', 'review', 'alert', 'collection', 'followup',
-]
-const ALL_STATUSES: EventStatus[] = [
-  'scheduled', 'in_progress', 'completed', 'failed',
-  'received', 'due_soon', 'overdue', 'needs_review', 'resolved',
-]
-
-function isDefaultFilters(f: FilterState) {
-  return f.categories.length === 0 && f.statuses.length === 0
+function matchesFilter(f: FilterState, partial: Partial<FilterState>): boolean {
+  const wantCats = [...(partial.categories ?? [])].sort().join(',')
+  const wantSts  = [...(partial.statuses  ?? [])].sort().join(',')
+  return [...f.categories].sort().join(',') === wantCats &&
+         [...f.statuses].sort().join(',')   === wantSts
 }
 
-export function FilterBar({ filters, onChange }: FilterBarProps) {
-  const [moreOpen, setMoreOpen] = useState(false)
-  const hasActive = !isDefaultFilters(filters)
+export function FilterBar({ filters, onChange, events }: FilterBarProps) {
+  const counts = useMemo(() => ({
+    all:       events.length,
+    attention: events.filter(e => isEventUrgent(e) || e.status === 'overdue' || e.status === 'failed').length,
+    auto:      events.filter(e => e.category === 'automation').length,
+    invoices:  events.filter(e => e.category === 'invoice').length,
+    overdue:   events.filter(e => e.status === 'overdue').length,
+  }), [events])
+
+  const QUICK_FILTERS = useMemo(() => [
+    { key: 'all',       label: 'All',            filter: DEFAULT_FILTERS,                                                count: counts.all       },
+    { key: 'attention', label: 'Needs attention', filter: { statuses: ['overdue', 'failed', 'needs_review'] as EventStatus[] }, count: counts.attention },
+    { key: 'auto',      label: 'Automations',     filter: { categories: ['automation'] as EventCategory[] },              count: counts.auto      },
+    { key: 'invoices',  label: 'Invoices',         filter: { categories: ['invoice'] as EventCategory[] },                 count: counts.invoices  },
+    { key: 'overdue',   label: 'Overdue',          filter: { statuses: ['overdue'] as EventStatus[] },                    count: counts.overdue   },
+  ], [counts])
+
+  const activeKey  = QUICK_FILTERS.find(qf => matchesFilter(filters, qf.filter))?.key ?? null
+  const isNonDefault = activeKey !== 'all' && activeKey !== null
 
   function applyQuick(partial: Partial<FilterState>) {
     onChange({ ...DEFAULT_FILTERS, ...partial })
   }
 
-  function toggleCategory(cat: EventCategory) {
-    const next = filters.categories.includes(cat)
-      ? filters.categories.filter(c => c !== cat)
-      : [...filters.categories, cat]
-    onChange({ ...filters, categories: next })
-  }
-
-  function toggleStatus(st: EventStatus) {
-    const next = filters.statuses.includes(st)
-      ? filters.statuses.filter(s => s !== st)
-      : [...filters.statuses, st]
-    onChange({ ...filters, statuses: next })
-  }
-
   return (
-    <div className="space-y-2">
-      <div className="flex items-center gap-2 flex-wrap">
+    <div className="flex items-center gap-2">
+      {/* ── Mobile: native select ──────────────────────────────────────── */}
+      <div className="sm:hidden relative flex-1">
+        <select
+          value={activeKey ?? 'all'}
+          onChange={(e) => {
+            const qf = QUICK_FILTERS.find(q => q.key === e.target.value)
+            if (qf) applyQuick(qf.filter)
+          }}
+          className="w-full bg-white border border-[#D9D4CE] rounded-xl pl-4 pr-9 py-2.5 text-[13px] font-medium text-[#0D1112] shadow-sm cursor-pointer focus:outline-none focus:ring-2 focus:ring-[rgba(23,127,134,0.2)] transition-shadow"
+        >
+          {QUICK_FILTERS.map(qf => (
+            <option key={qf.key} value={qf.key}>
+              {qf.label} ({qf.count})
+            </option>
+          ))}
+        </select>
+        <RiArrowDownSLine
+          size={16}
+          className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#677174]"
+        />
+      </div>
+
+      {/* ── Desktop: pill tabs ─────────────────────────────────────────── */}
+      <div className="hidden sm:flex items-center gap-1 bg-white rounded-xl border border-[#D9D4CE] p-1 overflow-x-auto shadow-sm">
         {QUICK_FILTERS.map(qf => {
-          const isActive =
-            JSON.stringify({ categories: filters.categories, statuses: filters.statuses }) ===
-            JSON.stringify({ categories: qf.filter.categories ?? [], statuses: qf.filter.statuses ?? [] })
+          const isActive = activeKey === qf.key
           return (
             <button
-              key={qf.label}
+              key={qf.key}
               onClick={() => applyQuick(qf.filter)}
-              className={`px-3 py-1 rounded-full border text-[11px] font-medium transition-colors whitespace-nowrap ${
+              className={[
+                'flex items-center gap-1.5 rounded-lg font-medium transition-colors whitespace-nowrap px-4 py-1.5 text-[13px]',
                 isActive
-                  ? 'border-[var(--accent)] bg-[var(--accent-light)] text-[var(--accent)]'
-                  : 'border-border-default bg-surface text-text-secondary hover:border-[var(--accent)] hover:text-[var(--accent)]'
-              }`}
+                  ? 'bg-[#0D1112] text-white shadow-sm'
+                  : 'text-[#677174] hover:bg-[#F6F3EF] hover:text-[#0D1112]',
+              ].join(' ')}
             >
               {qf.label}
+              <span className={[
+                'text-[10px] font-bold rounded-full px-1.5 py-0.5 leading-none tabular-nums',
+                isActive ? 'bg-white/20 text-white' : 'bg-[#EBE6DF] text-[#8B9193]',
+              ].join(' ')}>
+                {qf.count}
+              </span>
             </button>
           )
         })}
-
-        <button
-          onClick={() => setMoreOpen(v => !v)}
-          className="flex items-center gap-1 px-3 py-1 rounded-full border border-border-default bg-surface text-[11px] font-medium text-text-secondary hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors whitespace-nowrap"
-        >
-          More <RiArrowDownSLine size={12} className={`transition-transform ${moreOpen ? 'rotate-180' : ''}`} />
-        </button>
-
-        {hasActive && (
-          <button
-            onClick={() => onChange(DEFAULT_FILTERS)}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium text-text-tertiary hover:text-text-primary transition-colors whitespace-nowrap"
-          >
-            <RiCloseLine size={12} /> Clear
-          </button>
-        )}
       </div>
 
-      {moreOpen && (
-        <div className="bg-surface rounded-xl border border-border-default shadow-md p-4 space-y-4">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-text-tertiary mb-2">Category</p>
-            <div className="flex flex-wrap gap-2">
-              {ALL_CATEGORIES.map(cat => {
-                const on = filters.categories.includes(cat)
-                return (
-                  <button
-                    key={cat}
-                    onClick={() => toggleCategory(cat)}
-                    className={`px-2.5 py-1 rounded-full border text-[11px] capitalize transition-colors ${
-                      on
-                        ? 'border-[var(--accent)] bg-[var(--accent-light)] text-[var(--accent)]'
-                        : 'border-border-subtle text-text-secondary hover:border-border-default'
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-text-tertiary mb-2">Status</p>
-            <div className="flex flex-wrap gap-2">
-              {ALL_STATUSES.map(st => {
-                const on = filters.statuses.includes(st)
-                return (
-                  <button
-                    key={st}
-                    onClick={() => toggleStatus(st)}
-                    className={`px-2.5 py-1 rounded-full border text-[11px] transition-colors ${
-                      on
-                        ? 'border-[var(--accent)] bg-[var(--accent-light)] text-[var(--accent)]'
-                        : 'border-border-subtle text-text-secondary hover:border-border-default'
-                    }`}
-                  >
-                    {st.replace(/_/g, ' ')}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-        </div>
+      {/* Clear — only when a non-All filter is selected */}
+      {isNonDefault && (
+        <button
+          onClick={() => onChange(DEFAULT_FILTERS)}
+          className="hidden sm:flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-[#8B9193] hover:text-[#0D1112] transition-colors whitespace-nowrap"
+        >
+          <RiCloseLine size={12} /> Clear
+        </button>
       )}
     </div>
   )

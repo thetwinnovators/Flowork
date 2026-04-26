@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type NodeType = 'input' | 'ai' | 'rule' | 'memory' | 'output' | 'integration' | 'signal'
+type NodeType = 'input' | 'ai' | 'rule' | 'memory' | 'output' | 'integration' | 'signal' | 'entity' | 'attribute'
 
 interface NetNode {
   id: string; label: string; type: NodeType
@@ -62,6 +62,34 @@ const NODES: NetNode[] = [
   { id: 'sg0', label: 'Payment',    type: 'signal',      bx: -0.15, by:  1.65, bz:  0.30, phase: 0.6 },
   { id: 'sg1', label: 'Profile',    type: 'signal',      bx:  0.45, by:  1.85, bz: -0.20, phase: 1.8 },
   { id: 'sg2', label: 'Trust',      type: 'signal',      bx:  1.05, by:  1.55, bz:  0.15, phase: 2.6 },
+  // ── Business entity objects ── sit above the AI/processing layer ──────────
+  // They feed real-world data into inputs and connect to each other to reflect
+  // how Clients own Projects, Staff work on Tasks, Vendors hold Contracts, etc.
+  { id: 'ent_client',   label: 'Client',   type: 'entity',    bx:  0.30, by: -1.80, bz: -0.15, phase: 1.2 },
+  { id: 'ent_project',  label: 'Project',  type: 'entity',    bx:  1.40, by: -1.65, bz:  0.30, phase: 2.4 },
+  { id: 'ent_vendor',   label: 'Vendor',   type: 'entity',    bx: -0.80, by: -1.90, bz:  0.45, phase: 0.7 },
+  { id: 'ent_contract', label: 'Contract', type: 'entity',    bx: -1.65, by: -1.70, bz: -0.20, phase: 3.1 },
+  { id: 'ent_task',     label: 'Task',     type: 'entity',    bx:  2.10, by: -1.65, bz: -0.10, phase: 1.8 },
+  { id: 'ent_staff',   label: 'Staff Mbr', type: 'entity',   bx:  0.85, by: -2.10, bz:  0.35, phase: 2.9 },
+  // ── Attribute / metadata nodes ── enrich entity records ──────────────────
+  // Properties like Location, Timezone, Rate, Status, and Due Date sit above
+  // entity nodes and flow downward to enrich the records they belong to.
+  { id: 'attr_loc',      label: 'Location',  type: 'attribute', bx: -0.50, by: -2.40, bz:  0.20, phase: 0.4 },
+  { id: 'attr_tz',       label: 'Timezone',  type: 'attribute', bx:  0.65, by: -2.50, bz: -0.10, phase: 1.6 },
+  { id: 'attr_rate',     label: 'Rate',      type: 'attribute', bx: -1.35, by: -2.30, bz:  0.50, phase: 2.8 },
+  { id: 'attr_status',   label: 'Status',    type: 'attribute', bx:  1.55, by: -2.20, bz:  0.15, phase: 0.3 },
+  { id: 'attr_due',      label: 'Due Date',  type: 'attribute', bx:  0.25, by: -2.70, bz: -0.30, phase: 3.5 },
+  // Extended attribute nodes — contact details, scheduling, compliance, routing
+  { id: 'attr_phone',    label: 'Phone',     type: 'attribute', bx: -2.20, by: -2.40, bz:  0.15, phase: 1.1 },
+  { id: 'attr_email',    label: 'Email',     type: 'attribute', bx:  2.30, by: -2.30, bz: -0.20, phase: 2.3 },
+  { id: 'attr_priority', label: 'Priority',  type: 'attribute', bx:  1.00, by: -2.60, bz:  0.40, phase: 0.9 },
+  { id: 'attr_start',    label: 'Start Date',type: 'attribute', bx: -0.80, by: -2.80, bz:  0.25, phase: 3.2 },
+  { id: 'attr_end',      label: 'End Date',  type: 'attribute', bx:  1.80, by: -2.60, bz:  0.10, phase: 1.7 },
+  { id: 'attr_terms',    label: 'Pay Terms', type: 'attribute', bx: -1.80, by: -2.50, bz: -0.30, phase: 0.5 },
+  { id: 'attr_tax_id',   label: 'Tax ID',    type: 'attribute', bx:  2.50, by: -2.10, bz:  0.30, phase: 2.7 },
+  { id: 'attr_license',  label: 'License',   type: 'attribute', bx: -2.60, by: -2.20, bz:  0.40, phase: 1.4 },
+  { id: 'attr_trade',    label: 'Trade',     type: 'attribute', bx: -0.10, by: -3.10, bz: -0.20, phase: 3.0 },
+  { id: 'attr_comms',    label: 'Comms',     type: 'attribute', bx:  1.30, by: -3.00, bz:  0.35, phase: 0.2 },
 ]
 
 const EDGES: NetEdge[] = [
@@ -88,6 +116,59 @@ const EDGES: NetEdge[] = [
   { from: 'sg0', to: 'ru1' }, // Payment pattern → Amount threshold
   { from: 'sg1', to: 'ru2' }, // Client profile → Route decision
   { from: 'sg2', to: 'ru0' }, // Trust score → Approval gate
+  // ── Entity → processing pipeline ─────────────────────────────────────────
+  { from: 'ent_client',   to: 'in0'          }, // Client generates invoices
+  { from: 'ent_client',   to: 'in4'          }, // Client is a contact record
+  { from: 'ent_client',   to: 'mem'          }, // Client history stored in memory
+  { from: 'ent_vendor',   to: 'in0'          }, // Vendor sends invoices
+  { from: 'ent_vendor',   to: 'in3'          }, // Vendor submits compliance docs
+  { from: 'ent_contract', to: 'in3'          }, // Contract is a stored document
+  { from: 'ent_contract', to: 'ru2'          }, // Contract terms govern routing
+  { from: 'ent_project',  to: 'in2'          }, // Project drives schedule triggers
+  { from: 'ent_task',     to: 'ru0'          }, // Task completion needs approval
+  { from: 'ent_staff',   to: 'in5'           }, // Staff member is an employee record
+  // ── Entity → entity (business relationships) ─────────────────────────────
+  { from: 'ent_client',   to: 'ent_project'  }, // Client owns projects
+  { from: 'ent_client',   to: 'ent_contract' }, // Client has contracts
+  { from: 'ent_vendor',   to: 'ent_contract' }, // Vendor holds contracts
+  { from: 'ent_project',  to: 'ent_task'     }, // Project contains tasks
+  { from: 'ent_staff',   to: 'ent_project'   }, // Staff assigned to project
+  { from: 'ent_staff',   to: 'ent_task'      }, // Staff works on tasks
+  // ── Attribute → entity (metadata enriches records) ───────────────────────
+  { from: 'attr_loc',      to: 'ent_client'    }, // Location on client record
+  { from: 'attr_loc',      to: 'ent_vendor'    }, // Location on vendor record
+  { from: 'attr_tz',       to: 'ent_client'    }, // Timezone for client
+  { from: 'attr_tz',       to: 'ent_vendor'    }, // Timezone for vendor (global coordination)
+  { from: 'attr_tz',       to: 'ent_staff'     }, // Timezone for staff member
+  { from: 'attr_rate',     to: 'ent_vendor'    }, // Billing rate for vendor
+  { from: 'attr_rate',     to: 'ent_staff'     }, // Hourly rate for staff
+  { from: 'attr_status',   to: 'ent_project'   }, // Status on project record
+  { from: 'attr_status',   to: 'ent_task'      }, // Status on task record
+  { from: 'attr_due',      to: 'ent_project'   }, // Deadline on project
+  { from: 'attr_due',      to: 'ent_task'      }, // Due date on task
+  // Extended attribute → entity edges
+  { from: 'attr_phone',    to: 'ent_client'    }, // Phone on client
+  { from: 'attr_phone',    to: 'ent_vendor'    }, // Phone on vendor
+  { from: 'attr_phone',    to: 'ent_staff'     }, // Phone on staff member
+  { from: 'attr_email',    to: 'ent_client'    }, // Email address on client
+  { from: 'attr_email',    to: 'ent_vendor'    }, // Email address on vendor
+  { from: 'attr_email',    to: 'ent_staff'     }, // Email address on staff
+  { from: 'attr_priority', to: 'ent_task'      }, // Priority on task
+  { from: 'attr_priority', to: 'ent_project'   }, // Priority on project
+  { from: 'attr_start',    to: 'ent_project'   }, // Start date on project
+  { from: 'attr_start',    to: 'ent_contract'  }, // Start date on contract
+  { from: 'attr_start',    to: 'ent_task'      }, // Start date on task
+  { from: 'attr_end',      to: 'ent_project'   }, // End date on project
+  { from: 'attr_end',      to: 'ent_contract'  }, // Expiry date on contract
+  { from: 'attr_terms',    to: 'ent_client'    }, // Payment terms on client
+  { from: 'attr_terms',    to: 'ent_contract'  }, // Payment terms in contract
+  { from: 'attr_tax_id',   to: 'ent_client'    }, // Tax ID / EIN on client
+  { from: 'attr_tax_id',   to: 'ent_vendor'    }, // Tax ID / EIN on vendor
+  { from: 'attr_license',  to: 'ent_vendor'    }, // License # on vendor
+  { from: 'attr_trade',    to: 'ent_vendor'    }, // Trade/specialty on vendor
+  { from: 'attr_trade',    to: 'ent_staff'     }, // Specialty on staff member
+  { from: 'attr_comms',    to: 'ent_client'    }, // Comms preference on client
+  { from: 'attr_comms',    to: 'ent_vendor'    }, // Comms preference on vendor
 ]
 
 export const NODE_DESC: Record<string, string> = {
@@ -105,13 +186,36 @@ export const NODE_DESC: Record<string, string> = {
   ou1: 'Sends alerts when flows complete or need review',
   in3: 'Processes document collections, COI requests and form submissions',
   in4: 'Subcontractor and client records used for routing decisions',
-  in5: 'Team member roles and permissions that gate approval workflows',
+  in5: 'Employees data feed — roles, permissions, and team structure that gate approval workflows (not the person record itself)',
   ig0: 'Gmail threads, full client conversation history and commitments',
   ig1: 'Slack channels, team approvals, discussions and decision context',
   ig2: 'QuickBooks & Stripe, payment status, reconciliation and invoicing',
   sg0: 'Payment reliability, on-time rate, days-to-pay, overdue risk per client',
   sg1: 'Client complexity, locations, contacts, account size and tier',
   sg2: 'Trust score, composite of payment and communication reliability',
+  // Entity nodes
+  ent_client:   'Business or individual that buys services — linked to invoices, projects, and contracts',
+  ent_project:  'Active engagement with deliverables, timelines, assigned staff, and tracked tasks',
+  ent_vendor:   'Supplier or sub-contractor — sends invoices, holds contracts, and submits compliance docs',
+  ent_contract: 'Governing agreement — determines routing rules, approval gates, and rate terms',
+  ent_task:     'Discrete unit of work inside a project — has assignee, status, and due date',
+  ent_staff:    'Staff Member entity — the individual person record with rate, timezone, assigned projects, and tasks. Different from the Employees input node which is a permissions data feed.',
+  // Attribute nodes
+  attr_loc:      'Physical or mailing address — used for routing, tax jurisdiction, and service zones',
+  attr_tz:       'Timezone — stored on clients, vendors, and staff members. Used to schedule notifications, reminders, and meeting requests in the correct local time for global coordination.',
+  attr_rate:     'Billing or cost rate — used in invoice calculations and budget-threshold rules',
+  attr_status:   'Lifecycle state — drives automation triggers, approval conditions, and alerts',
+  attr_due:      'Deadline date — triggers reminders, escalations, and schedule-based automation flows',
+  attr_phone:    'Phone number — stored on clients, vendors, and staff for SMS reminders, automated call triggers, and contact routing',
+  attr_email:    'Email address — primary contact channel for clients, vendors, and staff. Drives email trigger rules and notification routing',
+  attr_priority: 'Priority level — determines task urgency, scheduling order, and escalation thresholds in automation flows',
+  attr_start:    'Start date — marks when a project, contract, or task begins. Used to trigger onboarding automations and deadline countdown flows',
+  attr_end:      'End date / expiry — governs contract expiry reminders, project closeout workflows, and renewal automation triggers',
+  attr_terms:    'Payment terms — defines invoice due-date logic, reminder schedules, and late-fee automation for clients and contracts',
+  attr_tax_id:   'Tax ID / EIN — required for vendor payments, 1099 automation, and W-9 collection workflows',
+  attr_license:  'License number — tracked on vendors and contractors for compliance checks, renewal reminders, and permit filings',
+  attr_trade:    'Trade or specialty — categorizes vendors and staff by skill type for intelligent routing and assignment automation',
+  attr_comms:    'Communications preference — email, SMS, or call. Controls which channel Flowerk uses when contacting clients or vendors',
 }
 
 export const NODE_CONNECTS: Record<string, string[]> = {
@@ -123,6 +227,29 @@ export const NODE_CONNECTS: Record<string, string[]> = {
   mem: ['ai0','ai1','ru0','sg0','sg1','sg2'],
   sg0: ['ru1'],       sg1: ['ru2'],       sg2: ['ru0'],
   ou0: [], ou1: [],
+  // Entity nodes
+  ent_client:   ['in0','in4','mem','ent_project','ent_contract'],
+  ent_project:  ['in2','ent_task'],
+  ent_vendor:   ['in0','in3','ent_contract'],
+  ent_contract: ['in3','ru2'],
+  ent_task:     ['ru0'],
+  ent_staff:    ['in5','ent_project','ent_task'],
+  // Attribute nodes
+  attr_loc:      ['ent_client','ent_vendor'],
+  attr_tz:       ['ent_client','ent_vendor','ent_staff'],
+  attr_rate:     ['ent_vendor','ent_staff'],
+  attr_status:   ['ent_project','ent_task'],
+  attr_due:      ['ent_project','ent_task'],
+  attr_phone:    ['ent_client','ent_vendor','ent_staff'],
+  attr_email:    ['ent_client','ent_vendor','ent_staff'],
+  attr_priority: ['ent_task','ent_project'],
+  attr_start:    ['ent_project','ent_contract','ent_task'],
+  attr_end:      ['ent_project','ent_contract'],
+  attr_terms:    ['ent_client','ent_contract'],
+  attr_tax_id:   ['ent_client','ent_vendor'],
+  attr_license:  ['ent_vendor'],
+  attr_trade:    ['ent_vendor','ent_staff'],
+  attr_comms:    ['ent_client','ent_vendor'],
 }
 
 const RGB: Record<NodeType, [number, number, number]> = {
@@ -133,6 +260,8 @@ const RGB: Record<NodeType, [number, number, number]> = {
   output:      [ 16, 185, 129],  // emerald
   integration: [  6, 182, 212],  // cyan — third-party data sources
   signal:      [236,  72, 153],  // pink — derived insights / patterns
+  entity:      [249, 115,  22],  // orange — business objects (Client, Project, Vendor…)
+  attribute:   [148, 163, 184],  // slate — metadata properties (Location, Timezone, Rate…)
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -198,6 +327,7 @@ export function NeuralNetViz({
   const zoomRef       = useRef(1)  // scroll-wheel zoom factor (1 = default)
   const panXRef       = useRef(0)  // pan offsets in canvas-pixel space so we
   const panYRef       = useRef(0)  // can zoom toward the cursor location
+  const isPanRef      = useRef(false) // true when current drag is a Shift+pan
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -241,7 +371,9 @@ export function NeuralNetViz({
 
     // ── Mouse ────────────────────────────────────────────────────────────────
     function onDown(e: MouseEvent) {
-      isDragRef.current = true; didDragRef.current = false
+      isDragRef.current  = true
+      didDragRef.current = false
+      isPanRef.current   = e.shiftKey   // Shift+drag → pan; plain drag → rotate
       lastPosRef.current = { x: e.clientX, y: e.clientY }
       // Fresh drag — reset rotation momentum so old spin doesn't compound
       rotYVelRef.current = 0
@@ -249,7 +381,7 @@ export function NeuralNetViz({
       lastMoveTimeRef.current = performance.now()
       if (autoTimerRef.current) clearTimeout(autoTimerRef.current)
       autoRotRef.current = false
-      canvas!.style.cursor = 'grabbing'
+      canvas!.style.cursor = isPanRef.current ? 'move' : 'grabbing'
     }
 
     function onMove(e: MouseEvent) {
@@ -258,28 +390,36 @@ export function NeuralNetViz({
         const dy = e.clientY - lastPosRef.current.y
         if (Math.abs(dx) > 2 || Math.abs(dy) > 2) didDragRef.current = true
 
-        // Time since last move event — used for both velocity and kick rate-limit
-        const now    = performance.now()
-        const dtMove = Math.max(0.008, (now - lastMoveTimeRef.current) / 1000)
-        lastMoveTimeRef.current = now
+        if (isPanRef.current) {
+          // ── Shift+drag: pan the viewport ─────────────────────────────────
+          // dx/dy are CSS pixels; panX/Y live in canvas-pixel space → scale by dpr
+          panXRef.current += dx * dpr
+          panYRef.current += dy * dpr
+        } else {
+          // ── Plain drag: rotate the graph ──────────────────────────────────
+          // Time since last move event — used for both velocity and kick rate-limit
+          const now    = performance.now()
+          const dtMove = Math.max(0.008, (now - lastMoveTimeRef.current) / 1000)
+          lastMoveTimeRef.current = now
 
-        // Immediate rotation for responsive feel
-        rotYRef.current += dx * 0.007
-        rotXRef.current  = Math.max(-0.55, Math.min(0.55, rotXRef.current + dy * 0.007))
+          // Immediate rotation for responsive feel
+          rotYRef.current += dx * 0.007
+          rotXRef.current  = Math.max(-0.55, Math.min(0.55, rotXRef.current + dy * 0.007))
 
-        // Record angular velocity (rad/sec) so rotation continues after release
-        rotYVelRef.current = Math.max(-9, Math.min(9, (dx * 0.007) / dtMove))
-        rotXVelRef.current = Math.max(-9, Math.min(9, (dy * 0.007) / dtMove))
+          // Record angular velocity (rad/sec) so rotation continues after release
+          rotYVelRef.current = Math.max(-9, Math.min(9, (dx * 0.007) / dtMove))
+          rotXVelRef.current = Math.max(-9, Math.min(9, (dy * 0.007) / dtMove))
 
-        // Fast cursor → kick random nodes with bounce impulses so the network
-        // visibly "wobbles" in response to the energy of the drag.
-        const pxSpeed = Math.hypot(dx, dy) / dtMove   // pixels per second
-        if (pxSpeed > 120 && now - lastKickTimeRef.current > 70) {
-          lastKickTimeRef.current = now
-          const impulseBase = Math.min(0.7, (pxSpeed - 120) / 2400)
-          for (const n of NODES) {
-            if (Math.random() < 0.35) {
-              kickBounce(n.id, impulseBase * (0.35 + Math.random() * 0.9))
+          // Fast cursor → kick random nodes with bounce impulses so the network
+          // visibly "wobbles" in response to the energy of the drag.
+          const pxSpeed = Math.hypot(dx, dy) / dtMove   // pixels per second
+          if (pxSpeed > 120 && now - lastKickTimeRef.current > 70) {
+            lastKickTimeRef.current = now
+            const impulseBase = Math.min(0.7, (pxSpeed - 120) / 2400)
+            for (const n of NODES) {
+              if (Math.random() < 0.35) {
+                kickBounce(n.id, impulseBase * (0.35 + Math.random() * 0.9))
+              }
             }
           }
         }
@@ -290,8 +430,11 @@ export function NeuralNetViz({
         const hit  = hitTest((e.clientX - rect.left) * dpr, (e.clientY - rect.top) * dpr)
         if (hit !== hovIdRef.current) {
           hovIdRef.current = hit
-          canvas!.style.cursor = hit ? 'pointer' : 'grab'
+          canvas!.style.cursor = hit ? 'pointer' : (e.shiftKey ? 'move' : 'grab')
           cbHover.current?.(hit)
+        } else if (!hit) {
+          // Update cursor live as Shift is pressed/released while hovering
+          canvas!.style.cursor = e.shiftKey ? 'move' : 'grab'
         }
       }
     }
